@@ -1,0 +1,23 @@
+{
+  "version": "20251231_220210",
+  "trained_at": "2025-12-31T22:02:10.724930",
+  "metrics": {
+    "mae": 79164.69991547528,
+    "rmse": 161235.76930270015,
+    "r2": 0.8322558427719879,
+    "n_samples": 500,
+    "n_features": 8,
+    "cv_r2_mean": 0.8711444252839579,
+    "cv_r2_std": 0.025118697834402192
+  },
+  "feature_names": [
+    "log_surface",
+    "type_projet",
+    "niveau_finition",
+    "coef_regional",
+    "nb_etages",
+    "nb_pieces",
+    "mois_sin",
+    "mois_cos"
+  ]
+}

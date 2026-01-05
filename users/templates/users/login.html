@@ -1,0 +1,218 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Se connecter — BuildSmart</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/buildsmart.css' %}">
+    <style>
+        .auth-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--btp-secondary) 0%, #2d5a87 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        .auth-container {
+            display: flex;
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .auth-brand {
+            flex: 1;
+            background: linear-gradient(135deg, var(--btp-primary) 0%, #b45309 100%);
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            color: white;
+        }
+        .auth-brand-logo {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+        }
+        .auth-brand h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .auth-brand p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+        .auth-features {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .auth-features li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+            font-size: 0.95rem;
+        }
+        .auth-features li i {
+            color: rgba(255,255,255,0.8);
+        }
+        .auth-form-section {
+            flex: 1;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .auth-form-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .auth-form-header h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--btp-gray-900);
+            margin-bottom: 0.5rem;
+        }
+        .auth-form-header p {
+            color: var(--btp-gray-500);
+        }
+        .auth-input-group {
+            margin-bottom: 1.25rem;
+        }
+        .auth-input-group label {
+            display: block;
+            font-weight: 500;
+            color: var(--btp-gray-700);
+            margin-bottom: 0.5rem;
+        }
+        .auth-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--btp-gray-200);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        .auth-input:focus {
+            outline: none;
+            border-color: var(--btp-primary);
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.1);
+        }
+        .auth-submit {
+            width: 100%;
+            padding: 0.875rem;
+            background: var(--btp-primary);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .auth-submit:hover {
+            background: var(--btp-primary-dark);
+            transform: translateY(-1px);
+        }
+        .auth-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--btp-gray-500);
+        }
+        .auth-footer a {
+            color: var(--btp-primary);
+            font-weight: 500;
+            text-decoration: none;
+        }
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+        @media (max-width: 768px) {
+            .auth-brand { display: none; }
+            .auth-container { max-width: 450px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-page">
+        <div class="auth-container">
+            <!-- Branding Section -->
+            <div class="auth-brand">
+                <div class="auth-brand-logo">
+                    <i class="bi bi-building"></i>
+                </div>
+                <h1>BuildSmart</h1>
+                <p>Plateforme intelligente de gestion de chantiers de construction</p>
+                <ul class="auth-features">
+                    <li><i class="bi bi-check-circle-fill"></i> Suivi en temps réel de vos projets</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Gestion simplifiée des ouvriers</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Tableaux de bord personnalisés</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Analyses et rapports détaillés</li>
+                </ul>
+            </div>
+
+            <!-- Form Section -->
+            <div class="auth-form-section">
+                <div class="auth-form-header">
+                    <h2>Connexion</h2>
+                    <p>Accédez à votre espace BuildSmart</p>
+                </div>
+
+                {% if messages %}
+                <div class="btp-alert btp-alert-danger mb-4">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <div>
+                        {% for message in messages %}{{ message }}{% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="auth-input-group">
+                        <label for="username">
+                            <i class="bi bi-person me-1"></i> Nom d'utilisateur
+                        </label>
+                        <input type="text" id="username" name="username" class="auth-input" placeholder="Votre nom d'utilisateur" required>
+                    </div>
+
+                    <div class="auth-input-group">
+                        <label for="password">
+                            <i class="bi bi-lock me-1"></i> Mot de passe
+                        </label>
+                        <input type="password" id="password" name="password" class="auth-input" placeholder="Votre mot de passe" required>
+                    </div>
+
+                    <button type="submit" class="auth-submit">
+                        <i class="bi bi-box-arrow-in-right"></i>
+                        Se connecter
+                    </button>
+                </form>
+
+                <p class="auth-footer">
+                    Pas encore inscrit ? <a href="{% url 'register' %}">Créer un compte</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

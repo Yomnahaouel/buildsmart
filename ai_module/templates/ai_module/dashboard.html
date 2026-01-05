@@ -1,0 +1,344 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard AI - BuildSmart{% endblock %}
+
+{% block sidebar %}
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Administration AI</div>
+    <a href="{% url 'ai_module:dashboard' %}" class="btp-nav-link active">
+        <i class="bi bi-robot"></i>
+        <span>Dashboard AI</span>
+    </a>
+    <a href="{% url 'admin:index' %}" class="btp-nav-link">
+        <i class="bi bi-gear"></i>
+        <span>Admin Django</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">API Endpoints</div>
+    <a href="/ai/api/status/" class="btp-nav-link" target="_blank">
+        <i class="bi bi-activity"></i>
+        <span>Statut modèle</span>
+    </a>
+    <a href="/ai/api/estimate/?surface=100" class="btp-nav-link" target="_blank">
+        <i class="bi bi-calculator"></i>
+        <span>Test estimation</span>
+    </a>
+</div>
+{% endblock sidebar %}
+
+{% block breadcrumb %}
+<a href="{% url 'dashboard' %}">Dashboard</a>
+<span class="btp-breadcrumb-separator">/</span>
+<span class="btp-breadcrumb-current">Module AI</span>
+{% endblock breadcrumb %}
+
+{% block content %}
+<div class="btp-page-header">
+    <div>
+        <h1 class="btp-page-title">
+            <i class="bi bi-robot text-primary"></i> Module AI - Dashboard
+        </h1>
+        <p class="btp-page-subtitle">
+            Gestion et monitoring des modèles de machine learning
+        </p>
+    </div>
+</div>
+
+<!-- Statut du modèle -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="btp-card">
+            <div class="btp-card-body text-center">
+                {% if predictor.is_trained %}
+                    <div class="bg-success bg-opacity-10 rounded-circle mx-auto mb-3" 
+                         style="width: 80px; height: 80px; display: flex; align-items: center; justify-content: center;">
+                        <i class="bi bi-check-circle-fill text-success" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h4 class="text-success">Modèle ML actif</h4>
+                    <p class="text-muted mb-0">
+                        Version: {{ predictor.metadata.version|default:"N/A" }}
+                    </p>
+                {% else %}
+                    <div class="bg-warning bg-opacity-10 rounded-circle mx-auto mb-3" 
+                         style="width: 80px; height: 80px; display: flex; align-items: center; justify-content: center;">
+                        <i class="bi bi-exclamation-triangle-fill text-warning" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h4 class="text-warning">Mode règles métier</h4>
+                    <p class="text-muted mb-0">
+                        Aucun modèle ML entraîné
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="btp-card h-100">
+            <div class="btp-card-header">
+                <h3 class="btp-card-title">
+                    <i class="bi bi-bar-chart"></i> Métriques du modèle
+                </h3>
+            </div>
+            <div class="btp-card-body">
+                {% if predictor.is_trained and predictor.metadata.metrics %}
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="fs-3 fw-bold text-primary">
+                                {{ predictor.metadata.metrics.mae|floatformat:0 }} €
+                            </div>
+                            <div class="text-muted small">MAE (Erreur moyenne)</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="fs-3 fw-bold text-info">
+                                {{ predictor.metadata.metrics.rmse|floatformat:0 }} €
+                            </div>
+                            <div class="text-muted small">RMSE</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="fs-3 fw-bold text-success">
+                                {{ predictor.metadata.metrics.r2|floatformat:2 }}
+                            </div>
+                            <div class="text-muted small">R² Score</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="fs-3 fw-bold text-secondary">
+                                {{ predictor.metadata.metrics.n_samples }}
+                            </div>
+                            <div class="text-muted small">Échantillons</div>
+                        </div>
+                    </div>
+                    <hr>
+                    <p class="text-muted small mb-0">
+                        <i class="bi bi-clock"></i> 
+                        Entraîné le: {{ predictor.metadata.trained_at|default:"N/A" }}
+                    </p>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-graph-up text-muted" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-3">
+                            Aucune métrique disponible.<br>
+                            Entraînez le modèle pour voir les performances.
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistiques des données -->
+{% if stats_chantiers %}
+<div class="btp-card mb-4">
+    <div class="btp-card-header">
+        <h3 class="btp-card-title">
+            <i class="bi bi-database"></i> Données d'entraînement disponibles
+        </h3>
+    </div>
+    <div class="btp-card-body">
+        <div class="row text-center">
+            <div class="col-md-4">
+                <div class="fs-2 fw-bold text-primary">{{ stats_chantiers.total }}</div>
+                <div class="text-muted">Chantiers terminés</div>
+            </div>
+            <div class="col-md-4">
+                <div class="fs-2 fw-bold text-success">{{ stats_chantiers.cout_moyen|floatformat:0 }} €</div>
+                <div class="text-muted">Coût moyen</div>
+            </div>
+            <div class="col-md-4">
+                <div class="fs-2 fw-bold text-info">{{ stats_chantiers.duree_moyenne|floatformat:0 }} jours</div>
+                <div class="text-muted">Durée moyenne</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Actions -->
+<div class="btp-card">
+    <div class="btp-card-header">
+        <h3 class="btp-card-title">
+            <i class="bi bi-gear"></i> Actions
+        </h3>
+    </div>
+    <div class="btp-card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <button id="btnTrain" class="btn btn-primary w-100 py-3">
+                    <i class="bi bi-play-fill me-2"></i>
+                    Entraîner le modèle
+                </button>
+                <small class="text-muted d-block mt-2">
+                    Lance l'entraînement sur les données actuelles
+                </small>
+            </div>
+            <div class="col-md-4">
+                <a href="/ai/api/status/" target="_blank" class="btn btn-outline-primary w-100 py-3">
+                    <i class="bi bi-activity me-2"></i>
+                    Voir le statut API
+                </a>
+                <small class="text-muted d-block mt-2">
+                    Vérifie l'état du modèle via l'API
+                </small>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'admin:index' %}" class="btn btn-outline-secondary w-100 py-3">
+                    <i class="bi bi-sliders me-2"></i>
+                    Administration Django
+                </a>
+                <small class="text-muted d-block mt-2">
+                    Accès à l'interface d'admin
+                </small>
+            </div>
+        </div>
+        
+        <div id="trainingResult" class="mt-4" style="display: none;"></div>
+    </div>
+</div>
+
+<!-- Test d'estimation -->
+<div class="btp-card mt-4">
+    <div class="btp-card-header">
+        <h3 class="btp-card-title">
+            <i class="bi bi-calculator"></i> Tester l'estimation
+        </h3>
+    </div>
+    <div class="btp-card-body">
+        <form id="testForm">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Surface (m²)</label>
+                    <input type="number" class="form-control" name="surface" value="120" min="1">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Type de projet</label>
+                    <select class="form-select" name="type_projet">
+                        <option value="construction_neuve">Construction neuve</option>
+                        <option value="renovation">Rénovation</option>
+                        <option value="extension">Extension</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Finition</label>
+                    <select class="form-select" name="niveau_finition">
+                        <option value="economique">Économique</option>
+                        <option value="standard" selected>Standard</option>
+                        <option value="premium">Premium</option>
+                        <option value="luxe">Luxe</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Code postal</label>
+                    <input type="text" class="form-control" name="code_postal" value="75001">
+                </div>
+            </div>
+            <div class="mt-3">
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-lightning me-2"></i> Lancer l'estimation
+                </button>
+            </div>
+        </form>
+        
+        <div id="estimationResult" class="mt-4" style="display: none;"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Bouton entraînement
+    document.getElementById('btnTrain').addEventListener('click', function() {
+        const btn = this;
+        const resultDiv = document.getElementById('trainingResult');
+        
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Entraînement en cours...';
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = '<div class="alert alert-info"><i class="bi bi-hourglass-split me-2"></i> Entraînement en cours, veuillez patienter...</div>';
+        
+        fetch('/ai/api/train/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                resultDiv.innerHTML = `
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle me-2"></i> ${data.message}
+                        <hr>
+                        <strong>Métriques:</strong><br>
+                        MAE: ${data.metrics.mae.toFixed(2)} €<br>
+                        RMSE: ${data.metrics.rmse.toFixed(2)} €<br>
+                        R²: ${data.metrics.r2.toFixed(3)}
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = `<div class="alert alert-danger"><i class="bi bi-x-circle me-2"></i> ${data.error}</div>`;
+            }
+        })
+        .catch(error => {
+            resultDiv.innerHTML = `<div class="alert alert-danger"><i class="bi bi-x-circle me-2"></i> Erreur: ${error}</div>`;
+        })
+        .finally(() => {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-play-fill me-2"></i> Entraîner le modèle';
+        });
+    });
+    
+    // Formulaire test
+    document.getElementById('testForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        const params = new URLSearchParams(formData).toString();
+        const resultDiv = document.getElementById('estimationResult');
+        
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = '<div class="alert alert-info"><i class="bi bi-hourglass-split me-2"></i> Calcul en cours...</div>';
+        
+        fetch('/ai/api/estimate/?' + params)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const est = data.estimation;
+                resultDiv.innerHTML = `
+                    <div class="alert alert-success">
+                        <h5><i class="bi bi-check-circle me-2"></i> Résultat de l'estimation</h5>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <strong>Coût estimé:</strong><br>
+                                <span class="fs-4 text-primary">${data.formatted.cout_moyen}</span><br>
+                                <small class="text-muted">(${data.formatted.cout_min} - ${data.formatted.cout_max})</small>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Durée:</strong><br>
+                                <span class="fs-4 text-info">${est.duree_jours} jours</span>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Équipe:</strong><br>
+                                <span class="fs-4 text-success">${est.nb_ouvriers} ouvriers</span>
+                            </div>
+                        </div>
+                        <hr>
+                        <small class="text-muted">
+                            Source: ${est.source} | Confiance: ${(est.confiance * 100).toFixed(0)}%
+                        </small>
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = `<div class="alert alert-danger"><i class="bi bi-x-circle me-2"></i> ${data.error}</div>`;
+            }
+        })
+        .catch(error => {
+            resultDiv.innerHTML = `<div class="alert alert-danger"><i class="bi bi-x-circle me-2"></i> Erreur: ${error}</div>`;
+        });
+    });
+});
+</script>
+{% endblock %}

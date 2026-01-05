@@ -1,0 +1,20 @@
+{% extends 'users/base.html' %}
+
+{% block title %}Ajouter un chantier{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Ajouter un chantier</h2>
+    <div class="card p-3">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <button class="btn btn-success" type="submit">Enregistrer</button>
+            <a href="{% url 'projects:chantier_list' %}" class="btn btn-secondary">
+                Annuler
+            </a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Accueil — BuildSmart{% endblock %}
+
+{% block sidebar %}
+{% if user.role == 'constructor' %}
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Principal</div>
+    <a href="{% url 'constructeur_dashboard' %}" class="btp-nav-link active">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Gestion Chantiers</div>
+    <a href="{% url 'projects:chantier_list' %}" class="btp-nav-link">
+        <i class="bi bi-building"></i>
+        <span>Mes chantiers</span>
+    </a>
+    <a href="{% url 'projects:chantier_add' %}" class="btp-nav-link">
+        <i class="bi bi-plus-circle"></i>
+        <span>Nouveau chantier</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Équipe</div>
+    <a href="{% url 'workers:worker_list' %}" class="btp-nav-link">
+        <i class="bi bi-people"></i>
+        <span>Ouvriers</span>
+    </a>
+    <a href="{% url 'workers:add_worker' %}" class="btp-nav-link">
+        <i class="bi bi-person-plus"></i>
+        <span>Ajouter ouvrier</span>
+    </a>
+</div>
+{% else %}
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Principal</div>
+    <a href="{% url 'client_dashboard' %}" class="btp-nav-link active">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Mes Chantiers</div>
+    <a href="{% url 'projects:client_chantier_list' %}" class="btp-nav-link">
+        <i class="bi bi-building"></i>
+        <span>Liste des chantiers</span>
+    </a>
+</div>
+{% endif %}
+{% endblock sidebar %}
+
+{% block breadcrumb %}
+<span class="btp-breadcrumb-current">Accueil</span>
+{% endblock breadcrumb %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="btp-card mb-4" style="background: linear-gradient(135deg, var(--btp-primary) 0%, #b45309 100%); color: white;">
+    <div class="btp-card-body py-4">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="mb-2" style="font-size: 1.75rem; font-weight: 600;">
+                    Bienvenue, {{ user.username }} 👋
+                </h1>
+                <p class="mb-0" style="opacity: 0.9;">
+                    {% if user.role == 'constructor' %}
+                    Gérez vos chantiers et votre équipe efficacement depuis votre espace personnel.
+                    {% else %}
+                    Suivez l'avancement de vos projets de construction en temps réel.
+                    {% endif %}
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                {% if user.role == 'constructor' %}
+                <a href="{% url 'constructeur_dashboard' %}" class="btp-btn" style="background: white; color: var(--btp-primary);">
+                    <i class="bi bi-speedometer2"></i>
+                    Aller au Dashboard
+                </a>
+                {% else %}
+                <a href="{% url 'client_dashboard' %}" class="btp-btn" style="background: white; color: var(--btp-primary);">
+                    <i class="bi bi-speedometer2"></i>
+                    Aller au Dashboard
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Access Cards -->
+<h2 class="mb-3" style="font-size: 1.25rem; font-weight: 600; color: var(--btp-gray-700);">
+    <i class="bi bi-lightning-charge me-2"></i>Accès rapide
+</h2>
+
+<div class="row g-4">
+    {% if user.role == 'constructor' %}
+    <!-- Constructor Cards -->
+    <div class="col-md-6 col-lg-4">
+        <a href="{% url 'projects:chantier_list' %}" class="text-decoration-none">
+            <div class="btp-card h-100" style="transition: all 0.3s;">
+                <div class="btp-card-body text-center py-4">
+                    <div style="width: 60px; height: 60px; background: rgba(217, 119, 6, 0.1); border-radius: 1rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                        <i class="bi bi-building" style="font-size: 1.75rem; color: var(--btp-primary);"></i>
+                    </div>
+                    <h5 class="mb-2" style="color: var(--btp-gray-900);">Mes Chantiers</h5>
+                    <p class="text-muted mb-0" style="font-size: 0.9rem;">Gérer et suivre vos projets</p>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <a href="{% url 'projects:chantier_add' %}" class="text-decoration-none">
+            <div class="btp-card h-100" style="transition: all 0.3s;">
+                <div class="btp-card-body text-center py-4">
+                    <div style="width: 60px; height: 60px; background: rgba(22, 163, 74, 0.1); border-radius: 1rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                        <i class="bi bi-plus-circle" style="font-size: 1.75rem; color: var(--btp-success);"></i>
+                    </div>
+                    <h5 class="mb-2" style="color: var(--btp-gray-900);">Nouveau Chantier</h5>
+                    <p class="text-muted mb-0" style="font-size: 0.9rem;">Créer un nouveau projet</p>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <a href="{% url 'workers:worker_list' %}" class="text-decoration-none">
+            <div class="btp-card h-100" style="transition: all 0.3s;">
+                <div class="btp-card-body text-center py-4">
+                    <div style="width: 60px; height: 60px; background: rgba(30, 58, 95, 0.1); border-radius: 1rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                        <i class="bi bi-people" style="font-size: 1.75rem; color: var(--btp-secondary);"></i>
+                    </div>
+                    <h5 class="mb-2" style="color: var(--btp-gray-900);">Équipe</h5>
+                    <p class="text-muted mb-0" style="font-size: 0.9rem;">Gérer vos ouvriers</p>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <a href="{% url 'workers:add_worker' %}" class="text-decoration-none">
+            <div class="btp-card h-100" style="transition: all 0.3s;">
+                <div class="btp-card-body text-center py-4">
+                    <div style="width: 60px; height: 60px; background: rgba(37, 99, 235, 0.1); border-radius: 1rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                        <i class="bi bi-person-plus" style="font-size: 1.75rem; color: #2563eb;"></i>
+                    </div>
+                    <h5 class="mb-2" style="color: var(--btp-gray-900);">Ajouter Ouvrier</h5>
+                    <p class="text-muted mb-0" style="font-size: 0.9rem;">Recruter un nouveau membre</p>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    {% else %}
+    <!-- Client Cards -->
+    <div class="col-md-6 col-lg-4">
+        <a href="{% url 'projects:client_chantier_list' %}" class="text-decoration-none">
+            <div class="btp-card h-100" style="transition: all 0.3s;">
+                <div class="btp-card-body text-center py-4">
+                    <div style="width: 60px; height: 60px; background: rgba(217, 119, 6, 0.1); border-radius: 1rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                        <i class="bi bi-building" style="font-size: 1.75rem; color: var(--btp-primary);"></i>
+                    </div>
+                    <h5 class="mb-2" style="color: var(--btp-gray-900);">Mes Chantiers</h5>
+                    <p class="text-muted mb-0" style="font-size: 0.9rem;">Voir tous vos projets</p>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <a href="{% url 'client_dashboard' %}" class="text-decoration-none">
+            <div class="btp-card h-100" style="transition: all 0.3s;">
+                <div class="btp-card-body text-center py-4">
+                    <div style="width: 60px; height: 60px; background: rgba(30, 58, 95, 0.1); border-radius: 1rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                        <i class="bi bi-graph-up" style="font-size: 1.75rem; color: var(--btp-secondary);"></i>
+                    </div>
+                    <h5 class="mb-2" style="color: var(--btp-gray-900);">Statistiques</h5>
+                    <p class="text-muted mb-0" style="font-size: 0.9rem;">Aperçu de vos projets</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

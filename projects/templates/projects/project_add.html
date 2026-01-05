@@ -1,0 +1,18 @@
+{% extends 'users/base.html' %}
+
+{% block title %}Créer un projet{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Créer un projet</h2>
+    <div class="card p-3">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="btn btn-success" type="submit">Enregistrer</button>
+            <a href="{% url 'projects:project_list_constructeur' %}" class="btn btn-secondary">Annuler</a>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

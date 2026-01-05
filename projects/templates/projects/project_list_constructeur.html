@@ -1,0 +1,38 @@
+{% extends 'users/base.html' %}
+
+{% block title %}Mes projets{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Mes projets</h2>
+        <a href="{% url 'projects:project_add' %}" class="btn btn-primary">Créer un projet</a>
+    </div>
+
+    <div class="card p-3">
+        <table class="table-modern w-100">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Client</th>
+                    <th>Début</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in projects %}
+                <tr>
+                    <td>{{ p.name }}</td>
+                    <td>{{ p.client.get_full_name|default:p.client.username }}</td>
+                    <td>{{ p.start_date }}</td>
+                    <td>{{ p.get_status_display }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4">Aucun projet trouvé.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

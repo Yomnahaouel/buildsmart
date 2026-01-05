@@ -1,0 +1,157 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Mes Chantiers — BuildSmart{% endblock %}
+
+{% block sidebar %}
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Principal</div>
+    <a href="{% url 'client_dashboard' %}" class="btp-nav-link">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Mes Projets</div>
+    <a href="{% url 'projects:client_chantier_list' %}" class="btp-nav-link active">
+        <i class="bi bi-building"></i>
+        <span>Mes chantiers</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Communication</div>
+    <a href="#" class="btp-nav-link">
+        <i class="bi bi-chat-dots"></i>
+        <span>Messages</span>
+    </a>
+    <a href="#" class="btp-nav-link">
+        <i class="bi bi-star"></i>
+        <span>Avis</span>
+    </a>
+</div>
+{% endblock sidebar %}
+
+{% block breadcrumb %}
+<a href="{% url 'client_dashboard' %}">Dashboard</a>
+<span class="btp-breadcrumb-separator">/</span>
+<span class="btp-breadcrumb-current">Mes chantiers</span>
+{% endblock breadcrumb %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="btp-page-header">
+    <div>
+        <h1 class="btp-page-title">Mes Chantiers</h1>
+        <p class="btp-page-subtitle">Suivez l'avancement de tous vos projets</p>
+    </div>
+</div>
+
+<!-- Chantiers Table -->
+<div class="btp-card">
+    <div class="btp-card-header">
+        <h3 class="btp-card-title">
+            <i class="bi bi-building"></i>
+            Tous mes chantiers ({{ chantiers|length }})
+        </h3>
+    </div>
+    <div class="btp-card-body p-0">
+        {% if chantiers %}
+        <div class="btp-table-wrapper">
+            <table class="btp-table">
+                <thead>
+                    <tr>
+                        <th>Chantier</th>
+                        <th>Constructeur</th>
+                        <th>Statut</th>
+                        <th>Priorité</th>
+                        <th>Progression</th>
+                        <th>Dates</th>
+                        <th>Budget</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for chantier in chantiers %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="btp-stat-icon primary" style="width: 40px; height: 40px; font-size: 1rem;">
+                                    <i class="bi bi-building"></i>
+                                </div>
+                                <div>
+                                    <strong>{{ chantier.nom }}</strong>
+                                    <br><small class="text-muted">{{ chantier.adresse }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="btp-user-avatar" style="width: 28px; height: 28px; font-size: 0.7rem;">
+                                    {{ chantier.constructeur.username|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <strong>{{ chantier.constructeur.username }}</strong>
+                                    {% if chantier.constructeur.phone %}
+                                    <br><small class="text-muted"><i class="bi bi-telephone"></i> {{ chantier.constructeur.phone }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="btp-badge {{ chantier.statut }}">{{ chantier.get_statut_display }}</span>
+                        </td>
+                        <td>
+                            <span class="btp-badge {{ chantier.priorite }}">{{ chantier.get_priorite_display }}</span>
+                        </td>
+                        <td style="min-width: 130px;">
+                            <div class="btp-progress-label">
+                                <span></span>
+                                <span class="fw-semibold">{{ chantier.progression }}%</span>
+                            </div>
+                            <div class="btp-progress">
+                                <div class="btp-progress-bar {% if chantier.progression == 100 %}success{% elif chantier.progression >= 50 %}{% else %}{% endif %}" 
+                                     style="width: {{ chantier.progression }}%"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <small>
+                                <strong>Début:</strong> {{ chantier.date_debut|date:"d/m/Y" }}<br>
+                                {% if chantier.date_fin_prevue %}
+                                <strong>Fin:</strong> {{ chantier.date_fin_prevue|date:"d/m/Y" }}
+                                {% if chantier.est_en_retard %}
+                                    <span class="btp-badge danger" style="padding: 0.15rem 0.4rem; font-size: 0.65rem;">Retard</span>
+                                {% endif %}
+                                {% else %}
+                                <span class="text-muted">Fin: -</span>
+                                {% endif %}
+                            </small>
+                        </td>
+                        <td>
+                            <strong>{{ chantier.budget_prevu|floatformat:0 }} €</strong>
+                        </td>
+                        <td>
+                            <a href="{% url 'projects:chantier_dashboard' chantier.pk %}" class="btp-btn btp-btn-sm btp-btn-primary">
+                                <i class="bi bi-speedometer2"></i>
+                                Dashboard
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="btp-empty-state">
+            <div class="btp-empty-icon">
+                <i class="bi bi-building"></i>
+            </div>
+            <h4 class="btp-empty-title">Aucun chantier</h4>
+            <p class="btp-empty-text">Vous n'avez pas encore de chantiers associés à votre compte.</p>
+            <p class="text-muted">Contactez un constructeur pour démarrer votre projet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

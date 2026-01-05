@@ -1,0 +1,40 @@
+{% extends 'users/base.html' %}
+
+{% block title %}Mes chantiers{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Mes chantiers</h2>
+        <a href="{% url 'projects:chantier_add' %}" class="btn btn-primary">Ajouter un chantier</a>
+    </div>
+
+    <div class="card p-3">
+        <table class="table-modern w-100">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Client</th>
+                    <th>Début</th>
+                    <th>Fin estimée</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in chantiers %}
+                <tr>
+                    <td>{{ c.nom }}</td>
+                    <td>{{ c.client.get_full_name|default:c.client.username }}</td>
+                    <td>{{ c.date_debut }}</td>
+                    <td>{{ c.date_fin_estimee }}</td>
+                    <td>{{ c.get_statut_display }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5">Aucun chantier trouvé.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,204 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Liste des ouvriers — BuildSmart{% endblock %}
+
+{% block sidebar %}
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Principal</div>
+    <a href="{% url 'constructeur_dashboard' %}" class="btp-nav-link">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Gestion Chantiers</div>
+    <a href="{% url 'projects:chantier_list' %}" class="btp-nav-link">
+        <i class="bi bi-building"></i>
+        <span>Mes chantiers</span>
+    </a>
+    <a href="{% url 'projects:chantier_add' %}" class="btp-nav-link">
+        <i class="bi bi-plus-circle"></i>
+        <span>Nouveau chantier</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Équipe</div>
+    <a href="{% url 'workers:worker_list' %}" class="btp-nav-link active">
+        <i class="bi bi-people"></i>
+        <span>Ouvriers</span>
+    </a>
+    <a href="{% url 'workers:add_worker' %}" class="btp-nav-link">
+        <i class="bi bi-person-plus"></i>
+        <span>Ajouter ouvrier</span>
+    </a>
+</div>
+{% endblock sidebar %}
+
+{% block breadcrumb %}
+<a href="{% url 'constructeur_dashboard' %}">Dashboard</a>
+<span class="btp-breadcrumb-separator">/</span>
+<span class="btp-breadcrumb-current">Ouvriers</span>
+{% endblock breadcrumb %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="btp-page-header">
+    <div>
+        <h1 class="btp-page-title">Mes ouvriers</h1>
+        <p class="btp-page-subtitle">Gérez votre équipe de travail</p>
+    </div>
+    <a href="{% url 'workers:add_worker' %}" class="btp-btn btp-btn-primary">
+        <i class="bi bi-person-plus"></i>
+        Ajouter un ouvrier
+    </a>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="btp-stat-card">
+            <div class="btp-stat-icon primary">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div class="btp-stat-content">
+                <div class="btp-stat-value">{{ total }}</div>
+                <div class="btp-stat-label">Total ouvriers</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="btp-stat-card">
+            <div class="btp-stat-icon success">
+                <i class="bi bi-person-check-fill"></i>
+            </div>
+            <div class="btp-stat-content">
+                <div class="btp-stat-value">{{ actifs }}</div>
+                <div class="btp-stat-label">Ouvriers actifs</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="btp-stat-card">
+            <div class="btp-stat-icon warning">
+                <i class="bi bi-person-dash-fill"></i>
+            </div>
+            <div class="btp-stat-content">
+                <div class="btp-stat-value">{{ inactifs }}</div>
+                <div class="btp-stat-label">Ouvriers inactifs</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Workers Table -->
+<div class="btp-card">
+    <div class="btp-card-header">
+        <h3 class="btp-card-title">
+            <i class="bi bi-list-ul"></i>
+            Liste des ouvriers
+        </h3>
+    </div>
+    <div class="btp-card-body p-0">
+        {% if workers %}
+        <div class="btp-table-wrapper">
+            <table class="btp-table">
+                <thead>
+                    <tr>
+                        <th>Ouvrier</th>
+                        <th>Poste</th>
+                        <th>Téléphone</th>
+                        <th>Salaire/jour</th>
+                        <th>Chantiers</th>
+                        <th>Statut</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for worker in workers %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="btp-user-avatar" style="width: 36px; height: 36px; font-size: 0.85rem;">
+                                    {{ worker.nom|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <strong>{{ worker.nom_complet }}</strong>
+                                    {% if worker.email %}
+                                    <small class="text-muted d-block">{{ worker.email }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="btp-badge en_cours">{{ worker.get_poste_display|default:worker.poste }}</span>
+                        </td>
+                        <td>{{ worker.telephone|default:"-" }}</td>
+                        <td>
+                            {% if worker.salaire_journalier %}
+                            <strong>{{ worker.salaire_journalier }} €</strong>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if worker.chantiers.exists %}
+                            <span class="btp-badge termine">{{ worker.chantiers.count }} chantier{{ worker.chantiers.count|pluralize }}</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if worker.actif %}
+                            <span class="btp-badge termine">
+                                <i class="bi bi-check-circle me-1"></i>Actif
+                            </span>
+                            {% else %}
+                            <span class="btp-badge suspendu">
+                                <i class="bi bi-pause-circle me-1"></i>Inactif
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="dropdown">
+                                <button class="btp-btn btp-btn-sm" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'workers:edit_worker' worker.pk %}">
+                                            <i class="bi bi-pencil me-2"></i>Modifier
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item text-danger" href="{% url 'workers:delete_worker' worker.pk %}">
+                                            <i class="bi bi-trash me-2"></i>Supprimer
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="btp-empty-state">
+            <div class="btp-empty-icon">
+                <i class="bi bi-people"></i>
+            </div>
+            <h4>Aucun ouvrier</h4>
+            <p class="text-muted">Vous n'avez pas encore ajouté d'ouvrier à votre équipe.</p>
+            <a href="{% url 'workers:add_worker' %}" class="btp-btn btp-btn-primary">
+                <i class="bi bi-person-plus"></i>
+                Ajouter un ouvrier
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

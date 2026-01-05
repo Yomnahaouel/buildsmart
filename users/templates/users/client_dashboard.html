@@ -1,0 +1,259 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Client — BuildSmart{% endblock %}
+
+{% block sidebar %}
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Principal</div>
+    <a href="{% url 'client_dashboard' %}" class="btp-nav-link active">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Mes Projets</div>
+    <a href="{% url 'projects:client_chantier_list' %}" class="btp-nav-link">
+        <i class="bi bi-building"></i>
+        <span>Mes chantiers</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Communication</div>
+    <a href="#" class="btp-nav-link">
+        <i class="bi bi-chat-dots"></i>
+        <span>Messages</span>
+    </a>
+    <a href="#" class="btp-nav-link">
+        <i class="bi bi-star"></i>
+        <span>Avis</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Documents</div>
+    <a href="#" class="btp-nav-link">
+        <i class="bi bi-file-earmark-text"></i>
+        <span>Devis & Factures</span>
+    </a>
+    <a href="#" class="btp-nav-link">
+        <i class="bi bi-folder"></i>
+        <span>Documents</span>
+    </a>
+</div>
+{% endblock sidebar %}
+
+{% block breadcrumb %}
+<span class="btp-breadcrumb-current">Dashboard</span>
+{% endblock breadcrumb %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="btp-page-header">
+    <div>
+        <h1 class="btp-page-title">Bienvenue, {{ user.username }} !</h1>
+        <p class="btp-page-subtitle">Suivez l'avancement de vos projets de construction.</p>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="btp-stats-grid">
+    <div class="btp-stat-card fade-in">
+        <div class="btp-stat-icon primary">
+            <i class="bi bi-building"></i>
+        </div>
+        <div class="btp-stat-content">
+            <div class="btp-stat-label">Mes chantiers</div>
+            <div class="btp-stat-value">{{ stats.total_chantiers|default:"0" }}</div>
+            <div class="btp-stat-change">
+                Projets en tout
+            </div>
+        </div>
+    </div>
+
+    <div class="btp-stat-card fade-in">
+        <div class="btp-stat-icon info">
+            <i class="bi bi-hammer"></i>
+        </div>
+        <div class="btp-stat-content">
+            <div class="btp-stat-label">En cours</div>
+            <div class="btp-stat-value">{{ stats.en_cours|default:"0" }}</div>
+            <div class="btp-stat-change up">
+                <i class="bi bi-activity"></i>
+                Actifs
+            </div>
+        </div>
+    </div>
+
+    <div class="btp-stat-card fade-in">
+        <div class="btp-stat-icon success">
+            <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <div class="btp-stat-content">
+            <div class="btp-stat-label">Terminés</div>
+            <div class="btp-stat-value">{{ stats.termines|default:"0" }}</div>
+            <div class="btp-stat-change up">
+                <i class="bi bi-trophy"></i>
+                Livrés
+            </div>
+        </div>
+    </div>
+
+    <div class="btp-stat-card fade-in">
+        <div class="btp-stat-icon warning">
+            <i class="bi bi-hourglass-split"></i>
+        </div>
+        <div class="btp-stat-content">
+            <div class="btp-stat-label">En attente</div>
+            <div class="btp-stat-value">{{ stats.planifies|default:"0" }}</div>
+            <div class="btp-stat-change">
+                Planifiés
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions + Info -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="btp-card">
+            <div class="btp-card-header">
+                <h3 class="btp-card-title">
+                    <i class="bi bi-lightning-fill text-warning"></i>
+                    Accès rapide
+                </h3>
+            </div>
+            <div class="btp-card-body">
+                <div class="btp-quick-actions">
+                    <a href="{% url 'projects:client_chantier_list' %}" class="btp-quick-action">
+                        <i class="bi bi-building"></i>
+                        <span>Voir mes chantiers</span>
+                    </a>
+                    <a href="#" class="btp-quick-action">
+                        <i class="bi bi-chat-dots-fill"></i>
+                        <span>Contacter constructeur</span>
+                    </a>
+                    <a href="#" class="btp-quick-action">
+                        <i class="bi bi-file-earmark-pdf"></i>
+                        <span>Télécharger factures</span>
+                    </a>
+                    <a href="#" class="btp-quick-action">
+                        <i class="bi bi-star-fill"></i>
+                        <span>Laisser un avis</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="btp-card h-100">
+            <div class="btp-card-header">
+                <h3 class="btp-card-title">
+                    <i class="bi bi-info-circle"></i>
+                    Mon compte
+                </h3>
+            </div>
+            <div class="btp-card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Nom d'utilisateur</span>
+                        <strong>{{ user.username }}</strong>
+                    </li>
+                    <li class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Email</span>
+                        <strong>{{ user.email|default:"-" }}</strong>
+                    </li>
+                    <li class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Téléphone</span>
+                        <strong>{{ user.phone|default:"-" }}</strong>
+                    </li>
+                    <li class="d-flex justify-content-between py-2">
+                        <span class="text-muted">Type de compte</span>
+                        <span class="btp-badge client">Client</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Mes Chantiers -->
+<div class="btp-card">
+    <div class="btp-card-header">
+        <h3 class="btp-card-title">
+            <i class="bi bi-building"></i>
+            Mes chantiers
+        </h3>
+        <a href="{% url 'projects:client_chantier_list' %}" class="btp-btn btp-btn-sm btp-btn-outline">
+            Voir tout
+        </a>
+    </div>
+    <div class="btp-card-body p-0">
+        {% if chantiers %}
+        <div class="btp-table-wrapper">
+            <table class="btp-table">
+                <thead>
+                    <tr>
+                        <th>Chantier</th>
+                        <th>Constructeur</th>
+                        <th>Statut</th>
+                        <th>Progression</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in chantiers|slice:":5" %}
+                    <tr>
+                        <td>
+                            <strong>{{ c.nom }}</strong>
+                            <br><small class="text-muted">{{ c.adresse }}</small>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="btp-user-avatar" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                    {{ c.constructeur.username|slice:":1"|upper }}
+                                </div>
+                                {{ c.constructeur.username }}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="btp-badge {{ c.statut }}">{{ c.get_statut_display }}</span>
+                        </td>
+                        <td style="min-width: 120px;">
+                            <div class="btp-progress-label">
+                                <span></span>
+                                <span>{{ c.progression }}%</span>
+                            </div>
+                            <div class="btp-progress">
+                                <div class="btp-progress-bar {% if c.progression == 100 %}success{% elif c.progression > 50 %}{% else %}{% endif %}" 
+                                     style="width: {{ c.progression }}%"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <a href="{% url 'projects:client_chantier_detail' c.pk %}" class="btp-btn btp-btn-sm btp-btn-primary">
+                                <i class="bi bi-eye"></i>
+                                Voir détails
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="btp-empty-state">
+            <div class="btp-empty-icon">
+                <i class="bi bi-building"></i>
+            </div>
+            <h4 class="btp-empty-title">Aucun chantier</h4>
+            <p class="btp-empty-text">Vous n'avez pas encore de chantiers associés à votre compte.</p>
+            <p class="text-muted">Contactez un constructeur pour démarrer votre projet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

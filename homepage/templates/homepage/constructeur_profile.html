@@ -1,0 +1,229 @@
+{% extends 'homepage/base_public.html' %}
+{% load static %}
+
+{% block title %}{{ profile.nom_entreprise }} - BuildSmart{% endblock %}
+
+{% block content %}
+<div style="padding-top: 80px;">
+    <!-- Header avec fond -->
+    <div class="bg-primary text-white py-5">
+        <div class="container">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{% url 'homepage:landing' %}" class="text-white-50">Accueil</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'homepage:search' %}" class="text-white-50">Constructeurs</a></li>
+                    <li class="breadcrumb-item active text-white">{{ profile.nom_entreprise }}</li>
+                </ol>
+            </nav>
+            
+            <div class="row align-items-center">
+                <div class="col-auto">
+                    <div class="bg-white rounded-3 p-3" style="width: 120px; height: 120px;">
+                        {% if profile.logo %}
+                            <img src="{{ profile.logo.url }}" alt="{{ profile.nom_entreprise }}"
+                                 class="w-100 h-100 object-fit-contain">
+                        {% else %}
+                            <div class="w-100 h-100 d-flex align-items-center justify-content-center">
+                                <i class="bi bi-building text-primary" style="font-size: 3rem;"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <h1 class="fw-bold mb-0">{{ profile.nom_entreprise }}</h1>
+                        {% if profile.est_verifie %}
+                        <span class="badge bg-success">
+                            <i class="bi bi-patch-check-fill"></i> Vérifié
+                        </span>
+                        {% endif %}
+                    </div>
+                    <p class="mb-2 opacity-75">{{ profile.get_specialite_principale_display }}</p>
+                    
+                    <!-- Rating -->
+                    <div class="d-flex align-items-center gap-3">
+                        {% if stats.note_moyenne %}
+                        <div>
+                            <span class="text-warning">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= stats.note_moyenne %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                            <span class="ms-1">{{ stats.note_moyenne }}/5</span>
+                            <span class="opacity-75">({{ stats.nombre_avis }} avis)</span>
+                        </div>
+                        {% endif %}
+                        
+                        <span class="opacity-75">
+                            <i class="bi bi-geo-alt"></i> {{ profile.user.ville|default:"France" }}
+                        </span>
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <a href="{% url 'homepage:devis_form' %}" class="btn btn-warning btn-lg">
+                        <i class="bi bi-envelope me-2"></i> Demander un devis
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Contenu principal -->
+    <div class="container py-5">
+        <div class="row">
+            <!-- Colonne principale -->
+            <div class="col-lg-8">
+                <!-- À propos -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <h4 class="fw-bold mb-3">
+                            <i class="bi bi-info-circle text-primary"></i> À propos
+                        </h4>
+                        {% if profile.description %}
+                            <p class="mb-0">{{ profile.description|linebreaks }}</p>
+                        {% else %}
+                            <p class="text-muted mb-0">Aucune description disponible.</p>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Projets réalisés -->
+                {% if projets %}
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <h4 class="fw-bold mb-3">
+                            <i class="bi bi-briefcase text-primary"></i> Projets réalisés
+                        </h4>
+                        
+                        <div class="row g-3">
+                            {% for projet in projets %}
+                            <div class="col-md-6">
+                                <div class="border rounded p-3">
+                                    <h6 class="fw-bold mb-1">{{ projet.nom }}</h6>
+                                    <p class="text-muted small mb-2">
+                                        <i class="bi bi-geo-alt"></i> {{ projet.ville|default:projet.adresse }}
+                                    </p>
+                                    {% if projet.description %}
+                                    <p class="small mb-0">{{ projet.description|truncatechars:100 }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Avis clients -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h4 class="fw-bold mb-3">
+                            <i class="bi bi-chat-quote text-primary"></i> Avis clients
+                        </h4>
+                        
+                        {% if avis %}
+                            {% for review in avis %}
+                            <div class="border-bottom pb-3 mb-3 {% if forloop.last %}border-0 pb-0 mb-0{% endif %}">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <strong>{{ review.client.get_full_name|default:review.client.username }}</strong>
+                                        <div class="text-warning">
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= review.rating %}
+                                                    <i class="bi bi-star-fill"></i>
+                                                {% else %}
+                                                    <i class="bi bi-star"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">{{ review.created_at|date:"d/m/Y" }}</small>
+                                </div>
+                                <p class="mb-0">{{ review.comment }}</p>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted mb-0">Aucun avis pour le moment.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Statistiques -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">
+                            <i class="bi bi-graph-up text-primary"></i> Statistiques
+                        </h5>
+                        
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted">Projets réalisés</span>
+                            <strong>{{ stats.projets_total }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted">Projets terminés</span>
+                            <strong>{{ stats.projets_termines }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted">Années d'expérience</span>
+                            <strong>{{ profile.annees_experience }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between py-2">
+                            <span class="text-muted">Rayon d'intervention</span>
+                            <strong>{{ profile.rayon_intervention }} km</strong>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Informations -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">
+                            <i class="bi bi-building text-primary"></i> Informations
+                        </h5>
+                        
+                        {% if profile.siret %}
+                        <div class="mb-2">
+                            <small class="text-muted d-block">SIRET</small>
+                            <span>{{ profile.siret }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if profile.user.address %}
+                        <div class="mb-2">
+                            <small class="text-muted d-block">Adresse</small>
+                            <span>{{ profile.user.address }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if profile.user.ville %}
+                        <div class="mb-2">
+                            <small class="text-muted d-block">Ville</small>
+                            <span>{{ profile.user.code_postal }} {{ profile.user.ville }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- CTA -->
+                <div class="card border-0 bg-primary text-white">
+                    <div class="card-body text-center py-4">
+                        <i class="bi bi-chat-dots fs-1 mb-3"></i>
+                        <h5 class="fw-bold">Intéressé par ce constructeur ?</h5>
+                        <p class="small opacity-75">Demandez un devis gratuit et sans engagement</p>
+                        <a href="{% url 'homepage:devis_form' %}" class="btn btn-warning">
+                            <i class="bi bi-envelope me-2"></i> Demander un devis
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

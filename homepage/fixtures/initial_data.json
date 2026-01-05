@@ -1,0 +1,177 @@
+[
+  {
+    "model": "homepage.typeprojet",
+    "pk": 1,
+    "fields": {
+      "nom": "Construction neuve",
+      "description": "Construction d'un bâtiment neuf : maison individuelle, immeuble, local commercial.",
+      "icone": "bi-house-add",
+      "coefficient_prix_m2": "1800.00",
+      "coefficient_duree": "1.00"
+    }
+  },
+  {
+    "model": "homepage.typeprojet",
+    "pk": 2,
+    "fields": {
+      "nom": "Rénovation",
+      "description": "Travaux de rénovation, modernisation et mise aux normes d'un bâtiment existant.",
+      "icone": "bi-hammer",
+      "coefficient_prix_m2": "1200.00",
+      "coefficient_duree": "0.70"
+    }
+  },
+  {
+    "model": "homepage.typeprojet",
+    "pk": 3,
+    "fields": {
+      "nom": "Extension",
+      "description": "Agrandissement d'un bâtiment existant : extension horizontale ou surélévation.",
+      "icone": "bi-arrows-fullscreen",
+      "coefficient_prix_m2": "1500.00",
+      "coefficient_duree": "0.60"
+    }
+  },
+  {
+    "model": "homepage.typeprojet",
+    "pk": 4,
+    "fields": {
+      "nom": "Gros œuvre",
+      "description": "Travaux structurels : fondations, murs, charpente, toiture.",
+      "icone": "bi-bricks",
+      "coefficient_prix_m2": "800.00",
+      "coefficient_duree": "0.50"
+    }
+  },
+  {
+    "model": "homepage.typeprojet",
+    "pk": 5,
+    "fields": {
+      "nom": "Second œuvre",
+      "description": "Travaux d'aménagement intérieur : cloisons, plomberie, électricité, finitions.",
+      "icone": "bi-tools",
+      "coefficient_prix_m2": "600.00",
+      "coefficient_duree": "0.40"
+    }
+  },
+  {
+    "model": "homepage.servicedevis",
+    "pk": 1,
+    "fields": {
+      "nom": "Gros œuvre",
+      "description": "Fondations, murs porteurs, charpente et toiture.",
+      "icone": "bi-bricks",
+      "prix_m2_base": "450.00",
+      "duree_base": 15,
+      "est_actif": true
+    }
+  },
+  {
+    "model": "homepage.servicedevis",
+    "pk": 2,
+    "fields": {
+      "nom": "Électricité",
+      "description": "Installation électrique complète aux normes NF C 15-100.",
+      "icone": "bi-lightning",
+      "prix_m2_base": "80.00",
+      "duree_base": 5,
+      "est_actif": true
+    }
+  },
+  {
+    "model": "homepage.servicedevis",
+    "pk": 3,
+    "fields": {
+      "nom": "Plomberie",
+      "description": "Alimentation eau, évacuation, sanitaires et raccordements.",
+      "icone": "bi-droplet",
+      "prix_m2_base": "70.00",
+      "duree_base": 5,
+      "est_actif": true
+    }
+  },
+  {
+    "model": "homepage.servicedevis",
+    "pk": 4,
+    "fields": {
+      "nom": "Chauffage / Climatisation",
+      "description": "Installation de systèmes de chauffage et/ou climatisation.",
+      "icone": "bi-thermometer-half",
+      "prix_m2_base": "100.00",
+      "duree_base": 7,
+      "est_actif": true
+    }
+  },
+  {
+    "model": "homepage.servicedevis",
+    "pk": 5,
+    "fields": {
+      "nom": "Isolation",
+      "description": "Isolation thermique et phonique des murs, sols et toiture.",
+      "icone": "bi-snow",
+      "prix_m2_base": "60.00",
+      "duree_base": 4,
+      "est_actif": true
+    }
+  },
+  {
+    "model": "homepage.servicedevis",
+    "pk": 6,
+    "fields": {
+      "nom": "Menuiseries",
+      "description": "Portes, fenêtres, volets et menuiseries intérieures.",
+      "icone": "bi-door-open",
+      "prix_m2_base": "120.00",
+      "duree_base": 5,
+      "est_actif": true
+    }
+  },
+  {
+    "model": "homepage.servicedevis",
+    "pk": 7,
+    "fields": {
+      "nom": "Carrelage / Sol",
+      "description": "Pose de carrelage, parquet, moquette ou autres revêtements.",
+      "icone": "bi-grid-3x3",
+      "prix_m2_base": "50.00",
+      "duree_base": 4,
+      "est_actif": true
+    }
+  },
+  {
+    "model": "homepage.servicedevis",
+    "pk": 8,
+    "fields": {
+      "nom": "Peinture / Finitions",
+      "description": "Peinture intérieure et extérieure, enduits et finitions.",
+      "icone": "bi-brush",
+      "prix_m2_base": "30.00",
+      "duree_base": 3,
+      "est_actif": true
+    }
+  },
+  {
+    "model": "homepage.servicedevis",
+    "pk": 9,
+    "fields": {
+      "nom": "Cuisine équipée",
+      "description": "Installation et aménagement de cuisine équipée.",
+      "icone": "bi-egg-fried",
+      "prix_m2_base": "200.00",
+      "duree_base": 5,
+      "est_actif": true
+    }
+  },
+  {
+    "model": "homepage.servicedevis",
+    "pk": 10,
+    "fields": {
+      "nom": "Salle de bains",
+      "description": "Aménagement complet de salle de bains.",
+      "icone": "bi-droplet-half",
+      "prix_m2_base": "250.00",
+      "duree_base": 5,
+      "est_actif": true
+    }
+  }
+]

@@ -1,0 +1,332 @@
+{% extends 'homepage/base_public.html' %}
+{% load static %}
+
+{% block title %}BuildSmart - Trouvez le meilleur constructeur près de chez vous{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 hero-content">
+                <h1 class="hero-title">
+                    Construisez votre <span>rêve</span> avec les meilleurs professionnels
+                </h1>
+                <p class="hero-subtitle">
+                    Trouvez des constructeurs qualifiés près de chez vous, obtenez des estimations instantanées 
+                    grâce à notre IA et concrétisez votre projet en toute confiance.
+                </p>
+                
+                <div class="d-flex gap-3 flex-wrap mb-4">
+                    <a href="{% url 'homepage:devis_form' %}" class="btn btn-cta">
+                        <i class="bi bi-calculator me-2"></i> Estimer mon projet
+                    </a>
+                    <a href="{% url 'homepage:search' %}" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-search me-2"></i> Trouver un constructeur
+                    </a>
+                </div>
+                
+                <div class="d-flex gap-4 text-white-50">
+                    <div><i class="bi bi-check-circle-fill text-success me-2"></i> Gratuit</div>
+                    <div><i class="bi bi-check-circle-fill text-success me-2"></i> Sans engagement</div>
+                    <div><i class="bi bi-check-circle-fill text-success me-2"></i> Estimation IA</div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mt-5 mt-lg-0">
+                <!-- Search Box -->
+                <div class="search-box">
+                    <h4 class="mb-4 fw-bold text-dark">
+                        <i class="bi bi-geo-alt text-primary me-2"></i>
+                        Trouvez un constructeur
+                    </h4>
+                    
+                    <form action="{% url 'homepage:search' %}" method="get">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-medium">Où se situe votre projet ?</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0">
+                                        <i class="bi bi-geo-alt text-primary"></i>
+                                    </span>
+                                    <input type="text" name="ville" class="form-control border-start-0" 
+                                           placeholder="Ville ou code postal">
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium">Rayon de recherche</label>
+                                <select name="rayon" class="form-select">
+                                    <option value="10">10 km</option>
+                                    <option value="25">25 km</option>
+                                    <option value="50" selected>50 km</option>
+                                    <option value="100">100 km</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium">Type de projet</label>
+                                <select name="specialite" class="form-select">
+                                    <option value="">Tous types</option>
+                                    <option value="construction_neuve">Construction neuve</option>
+                                    <option value="renovation">Rénovation</option>
+                                    <option value="extension">Extension</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-search w-100">
+                                    <i class="bi bi-search me-2"></i> Rechercher
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="stat-item">
+                    <div class="stat-number">{{ stats.constructeurs }}+</div>
+                    <div class="stat-label">Constructeurs partenaires</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-item">
+                    <div class="stat-number">{{ stats.projets_realises }}+</div>
+                    <div class="stat-label">Projets réalisés</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-item">
+                    <div class="stat-number">{{ stats.clients_satisfaits }}+</div>
+                    <div class="stat-label">Clients satisfaits</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="section bg-light">
+    <div class="container">
+        <div class="text-center">
+            <h2 class="section-title">Comment ça marche ?</h2>
+            <p class="section-subtitle">
+                Trois étapes simples pour concrétiser votre projet de construction
+            </p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card text-center">
+                    <div class="feature-icon mx-auto">
+                        <i class="bi bi-pencil-square"></i>
+                    </div>
+                    <h3 class="feature-title">1. Décrivez votre projet</h3>
+                    <p class="feature-text">
+                        Remplissez notre formulaire intelligent avec les détails de votre projet : 
+                        surface, type de travaux, niveau de finition souhaité.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="feature-card text-center">
+                    <div class="feature-icon mx-auto">
+                        <i class="bi bi-robot"></i>
+                    </div>
+                    <h3 class="feature-title">2. Estimation IA instantanée</h3>
+                    <p class="feature-text">
+                        Notre intelligence artificielle analyse votre projet et vous fournit 
+                        une estimation de budget et de durée basée sur les données du marché.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="feature-card text-center">
+                    <div class="feature-icon mx-auto">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <h3 class="feature-title">3. Connectez-vous</h3>
+                    <p class="feature-text">
+                        Recevez des propositions de constructeurs qualifiés près de chez vous 
+                        et choisissez celui qui correspond le mieux à vos attentes.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Types de projets -->
+<section class="section">
+    <div class="container">
+        <div class="text-center">
+            <h2 class="section-title">Nos domaines d'expertise</h2>
+            <p class="section-subtitle">
+                Quel que soit votre projet, nous avons les professionnels qu'il vous faut
+            </p>
+        </div>
+        
+        <div class="row g-4">
+            {% for type in types_projets %}
+            <div class="col-md-4 col-lg-3">
+                <div class="feature-card text-center h-100">
+                    <div class="feature-icon mx-auto">
+                        <i class="{{ type.icone }}"></i>
+                    </div>
+                    <h4 class="feature-title">{{ type.nom }}</h4>
+                    <p class="feature-text small">{{ type.description|default:"Faites confiance à nos experts" }}</p>
+                    <a href="{% url 'homepage:devis_form' %}?type={{ type.pk }}" class="btn btn-outline-primary btn-sm mt-2">
+                        Demander un devis
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <!-- Types par défaut si aucun n'existe -->
+            <div class="col-md-4 col-lg-3">
+                <div class="feature-card text-center h-100">
+                    <div class="feature-icon mx-auto"><i class="bi bi-house-add"></i></div>
+                    <h4 class="feature-title">Construction neuve</h4>
+                    <p class="feature-text small">Maison individuelle, immeuble, local commercial</p>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-3">
+                <div class="feature-card text-center h-100">
+                    <div class="feature-icon mx-auto"><i class="bi bi-hammer"></i></div>
+                    <h4 class="feature-title">Rénovation</h4>
+                    <p class="feature-text small">Modernisation, mise aux normes, réhabilitation</p>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-3">
+                <div class="feature-card text-center h-100">
+                    <div class="feature-icon mx-auto"><i class="bi bi-arrows-fullscreen"></i></div>
+                    <h4 class="feature-title">Extension</h4>
+                    <p class="feature-text small">Agrandissement, surélévation, véranda</p>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-3">
+                <div class="feature-card text-center h-100">
+                    <div class="feature-icon mx-auto"><i class="bi bi-lightning"></i></div>
+                    <h4 class="feature-title">Second œuvre</h4>
+                    <p class="feature-text small">Électricité, plomberie, isolation, finitions</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Constructeurs Featured -->
+{% if constructeurs_featured %}
+<section class="section bg-light">
+    <div class="container">
+        <div class="text-center">
+            <h2 class="section-title">Constructeurs recommandés</h2>
+            <p class="section-subtitle">
+                Des professionnels vérifiés et plébiscités par nos clients
+            </p>
+        </div>
+        
+        <div class="row g-4">
+            {% for profile in constructeurs_featured %}
+            <div class="col-md-6 col-lg-4">
+                <div class="constructeur-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="constructeur-logo">
+                                {% if profile.logo %}
+                                    <img src="{{ profile.logo.url }}" alt="{{ profile.nom_entreprise }}" 
+                                         class="w-100 h-100 object-fit-cover rounded">
+                                {% else %}
+                                    <i class="bi bi-building"></i>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h5 class="constructeur-name mb-0">{{ profile.nom_entreprise }}</h5>
+                                        <p class="constructeur-specialty mb-1">{{ profile.get_specialite_principale_display }}</p>
+                                    </div>
+                                    {% if profile.est_verifie %}
+                                    <span class="verified-badge">
+                                        <i class="bi bi-patch-check-fill me-1"></i> Vérifié
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <div class="rating-stars">
+                                        {% with note=profile.note_moyenne %}
+                                        {% if note %}
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= note %}
+                                                    <i class="bi bi-star-fill"></i>
+                                                {% elif forloop.counter <= note|add:"0.5" %}
+                                                    <i class="bi bi-star-half"></i>
+                                                {% else %}
+                                                    <i class="bi bi-star"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                            <span class="text-muted ms-1">({{ profile.nombre_avis }})</span>
+                                        {% else %}
+                                            <span class="text-muted small">Pas encore d'avis</span>
+                                        {% endif %}
+                                        {% endwith %}
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex gap-3 text-muted small">
+                                    <span><i class="bi bi-geo-alt"></i> {{ profile.user.ville|default:"France" }}</span>
+                                    <span><i class="bi bi-briefcase"></i> {{ profile.projets_realises }} projets</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3 pt-3 border-top d-flex gap-2">
+                            <a href="{% url 'homepage:constructeur_profile' profile.pk %}" 
+                               class="btn btn-outline-primary btn-sm flex-grow-1">
+                                Voir le profil
+                            </a>
+                            <a href="{% url 'homepage:devis_form' %}" 
+                               class="btn btn-primary btn-sm flex-grow-1">
+                                Demander un devis
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="{% url 'homepage:search' %}" class="btn btn-outline-primary btn-lg">
+                <i class="bi bi-arrow-right me-2"></i> Voir tous les constructeurs
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <h2 class="cta-title">Prêt à démarrer votre projet ?</h2>
+        <p class="cta-text">
+            Obtenez une estimation gratuite en moins de 2 minutes grâce à notre IA
+        </p>
+        <a href="{% url 'homepage:devis_form' %}" class="btn btn-cta btn-lg">
+            <i class="bi bi-calculator me-2"></i> Estimer mon projet gratuitement
+        </a>
+    </div>
+</section>
+
+{% endblock %}

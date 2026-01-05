@@ -1,0 +1,433 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - {{ chantier.nom }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- En-tête du Dashboard -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-2">
+                            <li class="breadcrumb-item">
+                                <a href="{% url 'dashboard' %}" class="text-decoration-none" style="color: var(--btp-primary);">
+                                    <i class="fas fa-home"></i> Accueil
+                                </a>
+                            </li>
+                            {% if is_constructeur %}
+                            <li class="breadcrumb-item">
+                                <a href="{% url 'projects:chantier_list' %}" class="text-decoration-none" style="color: var(--btp-primary);">Chantiers</a>
+                            </li>
+                            {% else %}
+                            <li class="breadcrumb-item">
+                                <a href="{% url 'projects:client_chantier_list' %}" class="text-decoration-none" style="color: var(--btp-primary);">Mes Chantiers</a>
+                            </li>
+                            {% endif %}
+                            <li class="breadcrumb-item active">{{ chantier.nom }}</li>
+                        </ol>
+                    </nav>
+                    <h1 class="h2 mb-1" style="color: var(--btp-secondary);">
+                        <i class="fas fa-hard-hat me-2" style="color: var(--btp-primary);"></i>
+                        {{ chantier.nom }}
+                    </h1>
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-map-marker-alt me-1"></i> {{ chantier.adresse }}{% if chantier.ville %}, {{ chantier.ville }}{% endif %}
+                    </p>
+                </div>
+                <div class="mt-3 mt-md-0">
+                    {% if is_constructeur %}
+                    <a href="{% url 'projects:chantier_update' chantier.pk %}" class="btn btn-outline-primary me-2">
+                        <i class="fas fa-edit"></i> Modifier
+                    </a>
+                    {% endif %}
+                    <span class="badge fs-6 
+                        {% if chantier.statut == 'en_cours' %}bg-success
+                        {% elif chantier.statut == 'planifie' %}bg-info
+                        {% elif chantier.statut == 'en_pause' %}bg-warning
+                        {% elif chantier.statut == 'termine' %}bg-secondary
+                        {% else %}bg-danger{% endif %}">
+                        {{ chantier.get_statut_display }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation par onglets -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-2">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'projects:chantier_dashboard' chantier.pk %}" class="btn btn-primary">
+                            <i class="fas fa-tachometer-alt me-1"></i> Tableau de bord
+                        </a>
+                        {% if is_constructeur %}
+                        <a href="{% url 'projects:chantier_workers' chantier.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-users me-1"></i> Ouvriers
+                        </a>
+                        <a href="{% url 'projects:chantier_attendance' chantier.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-clipboard-check me-1"></i> Présence
+                        </a>
+                        <a href="{% url 'projects:chantier_photos' chantier.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-camera me-1"></i> Photos
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'projects:chantier_finances' chantier.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-euro-sign me-1"></i> Finances
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cartes de statistiques -->
+    <div class="row mb-4">
+        <!-- Progression -->
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Progression</p>
+                            <h3 class="mb-0" style="color: var(--btp-secondary);">{{ chantier.progression }}%</h3>
+                        </div>
+                        <div class="rounded-circle p-3" style="background: linear-gradient(135deg, var(--btp-primary), #f59e0b);">
+                            <i class="fas fa-chart-line fa-2x text-white"></i>
+                        </div>
+                    </div>
+                    <div class="progress mt-3" style="height: 8px;">
+                        <div class="progress-bar" role="progressbar" style="width: {{ chantier.progression }}%; background: var(--btp-primary);" 
+                             aria-valuenow="{{ chantier.progression }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ouvriers -->
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Ouvriers affectés</p>
+                            <h3 class="mb-0" style="color: var(--btp-secondary);">{{ ouvriers.count }}</h3>
+                        </div>
+                        <div class="rounded-circle p-3" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                            <i class="fas fa-users fa-2x text-white"></i>
+                        </div>
+                    </div>
+                    <p class="text-muted small mt-2 mb-0">
+                        <span class="text-success"><i class="fas fa-check-circle"></i> {{ stats_presence.presents }}</span> présents ce mois
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Présence du mois -->
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Taux de présence</p>
+                            {% with total=stats_presence.presents|add:stats_presence.absents %}
+                            {% if total > 0 %}
+                            <h3 class="mb-0" style="color: var(--btp-secondary);">{{ stats_presence.presents|floatformat:0 }}%</h3>
+                            {% else %}
+                            <h3 class="mb-0" style="color: var(--btp-secondary);">--</h3>
+                            {% endif %}
+                            {% endwith %}
+                        </div>
+                        <div class="rounded-circle p-3" style="background: linear-gradient(135deg, #10b981, #059669);">
+                            <i class="fas fa-clipboard-check fa-2x text-white"></i>
+                        </div>
+                    </div>
+                    <p class="text-muted small mt-2 mb-0">
+                        <span class="text-danger"><i class="fas fa-times-circle"></i> {{ stats_presence.absents }}</span> absences
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Salaires du mois -->
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Salaires du mois</p>
+                            <h3 class="mb-0" style="color: var(--btp-secondary);">{{ salaires_mois|floatformat:2 }} €</h3>
+                        </div>
+                        <div class="rounded-circle p-3" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+                            <i class="fas fa-euro-sign fa-2x text-white"></i>
+                        </div>
+                    </div>
+                    <p class="text-muted small mt-2 mb-0">
+                        Budget: {{ chantier.budget_prevu|floatformat:0 }} €
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Colonne gauche: Infos et Timeline -->
+        <div class="col-lg-8 mb-4">
+            <!-- Informations du chantier -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0" style="color: var(--btp-secondary);">
+                        <i class="fas fa-info-circle me-2" style="color: var(--btp-primary);"></i>
+                        Informations du chantier
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong>Client:</strong> {{ chantier.client.get_full_name|default:chantier.client.username }}</p>
+                            <p class="mb-2"><strong>Date de début:</strong> {{ chantier.date_debut|date:"d/m/Y" }}</p>
+                            <p class="mb-2"><strong>Date de fin prévue:</strong> {{ chantier.date_fin_prevue|date:"d/m/Y"|default:"Non définie" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong>Priorité:</strong> 
+                                <span class="badge 
+                                    {% if chantier.priorite == 'urgente' %}bg-danger
+                                    {% elif chantier.priorite == 'haute' %}bg-warning
+                                    {% elif chantier.priorite == 'normale' %}bg-info
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ chantier.get_priorite_display }}
+                                </span>
+                            </p>
+                            <p class="mb-2"><strong>Budget prévu:</strong> {{ chantier.budget_prevu|floatformat:2 }} €</p>
+                            <p class="mb-2"><strong>Coût actuel:</strong> {{ chantier.cout_actuel|floatformat:2 }} €</p>
+                        </div>
+                    </div>
+                    {% if chantier.description %}
+                    <hr>
+                    <p class="mb-0"><strong>Description:</strong></p>
+                    <p class="text-muted">{{ chantier.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Liste des ouvriers -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0" style="color: var(--btp-secondary);">
+                        <i class="fas fa-users me-2" style="color: var(--btp-primary);"></i>
+                        Ouvriers affectés
+                    </h5>
+                    {% if is_constructeur %}
+                    <a href="{% url 'projects:chantier_workers' chantier.pk %}" class="btn btn-sm btn-outline-primary">
+                        Gérer <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if ouvriers %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Poste</th>
+                                    {% if is_constructeur %}
+                                    <th>Salaire/jour</th>
+                                    {% endif %}
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ouvrier in ouvriers|slice:":5" %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ ouvrier.nom_complet }}</strong>
+                                    </td>
+                                    <td>{{ ouvrier.get_poste_display|default:ouvrier.poste }}</td>
+                                    {% if is_constructeur %}
+                                    <td>{{ ouvrier.salaire_journalier|floatformat:2|default:"--" }} €</td>
+                                    {% endif %}
+                                    <td>
+                                        {% if ouvrier.actif %}
+                                        <span class="badge bg-success">Actif</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">Inactif</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if ouvriers.count > 5 %}
+                    <div class="text-center mt-3">
+                        <a href="{% url 'projects:chantier_workers' chantier.pk %}" class="btn btn-link">
+                            Voir tous les {{ ouvriers.count }} ouvriers <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    {% endif %}
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">Aucun ouvrier affecté à ce chantier.</p>
+                        {% if is_constructeur %}
+                        <a href="{% url 'projects:chantier_workers' chantier.pk %}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i> Affecter des ouvriers
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Timeline des événements -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0" style="color: var(--btp-secondary);">
+                        <i class="fas fa-history me-2" style="color: var(--btp-primary);"></i>
+                        Historique récent
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if evenements %}
+                    <div class="timeline">
+                        {% for event in evenements %}
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="rounded-circle p-2" style="background: var(--btp-primary-light);">
+                                    {% if event.type_event == 'photo' %}
+                                    <i class="fas fa-camera" style="color: var(--btp-primary);"></i>
+                                    {% elif event.type_event == 'note' %}
+                                    <i class="fas fa-sticky-note" style="color: var(--btp-primary);"></i>
+                                    {% elif event.type_event == 'ouvrier_affecte' %}
+                                    <i class="fas fa-user-plus" style="color: var(--btp-primary);"></i>
+                                    {% else %}
+                                    <i class="fas fa-clock" style="color: var(--btp-primary);"></i>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div>
+                                <p class="mb-0">{{ event.description }}</p>
+                                <small class="text-muted">{{ event.date_event|date:"d/m/Y H:i" }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center mb-0">Aucun événement enregistré.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Colonne droite: Photos, Notes, Météo -->
+        <div class="col-lg-4">
+            <!-- Météo (simulée) -->
+            <div class="card border-0 shadow-sm mb-4" style="background: linear-gradient(135deg, #1e3a5f, #2d5a8f);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 opacity-75">Météo sur site</p>
+                            <h2 class="mb-0">{{ meteo.temperature }}°C</h2>
+                            <p class="mb-0">{{ meteo.condition }}</p>
+                        </div>
+                        <div>
+                            <i class="fas fa-{{ meteo.icon }} fa-4x opacity-75"></i>
+                        </div>
+                    </div>
+                    <p class="small mb-0 mt-2 opacity-75">
+                        <i class="fas fa-map-marker-alt"></i> {{ chantier.ville|default:chantier.adresse }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Photos récentes -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0" style="color: var(--btp-secondary);">
+                        <i class="fas fa-camera me-2" style="color: var(--btp-primary);"></i>
+                        Photos récentes
+                    </h5>
+                    {% if is_constructeur %}
+                    <a href="{% url 'projects:chantier_photos' chantier.pk %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-plus"></i>
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if photos_recentes %}
+                    <div class="row g-2">
+                        {% for photo in photos_recentes %}
+                        <div class="col-6">
+                            <a href="{{ photo.image.url }}" target="_blank">
+                                <img src="{{ photo.image.url }}" alt="{{ photo.titre }}" 
+                                     class="img-fluid rounded" style="height: 80px; width: 100%; object-fit: cover;">
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'projects:chantier_photos' chantier.pk %}" class="btn btn-link btn-sm">
+                            Voir toutes les photos <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-camera fa-2x text-muted mb-2"></i>
+                        <p class="text-muted small mb-0">Aucune photo</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Notes récentes -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0" style="color: var(--btp-secondary);">
+                        <i class="fas fa-sticky-note me-2" style="color: var(--btp-primary);"></i>
+                        Notes
+                    </h5>
+                    {% if is_constructeur %}
+                    <a href="{% url 'projects:chantier_note_add' chantier.pk %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-plus"></i>
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if notes_recentes %}
+                    {% for note in notes_recentes %}
+                    <div class="border-start border-3 ps-3 mb-3
+                        {% if note.type_note == 'alerte' %}border-warning
+                        {% elif note.type_note == 'probleme' %}border-danger
+                        {% elif note.type_note == 'succes' %}border-success
+                        {% else %}border-info{% endif %}">
+                        <p class="mb-1 fw-bold">{{ note.titre }}</p>
+                        <p class="text-muted small mb-1">{{ note.contenu|truncatewords:20 }}</p>
+                        <small class="text-muted">{{ note.date_creation|date:"d/m/Y" }}</small>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-sticky-note fa-2x text-muted mb-2"></i>
+                        <p class="text-muted small mb-0">Aucune note</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --btp-primary: #D97706;
+        --btp-primary-light: rgba(217, 119, 6, 0.1);
+        --btp-secondary: #1E3A5F;
+    }
+</style>
+{% endblock %}

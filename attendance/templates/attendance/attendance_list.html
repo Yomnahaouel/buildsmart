@@ -1,0 +1,115 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Historique des présences — BuildSmart{% endblock %}
+
+{% block sidebar %}
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Principal</div>
+    <a href="{% url 'constructeur_dashboard' %}" class="btp-nav-link">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Équipe</div>
+    <a href="{% url 'workers:worker_list' %}" class="btp-nav-link">
+        <i class="bi bi-people"></i>
+        <span>Ouvriers</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Présences</div>
+    <a href="{% url 'attendance_daily_board' %}" class="btp-nav-link">
+        <i class="bi bi-calendar-check"></i>
+        <span>Tableau du jour</span>
+    </a>
+    <a href="{% url 'attendance_list' %}" class="btp-nav-link active">
+        <i class="bi bi-list-check"></i>
+        <span>Historique</span>
+    </a>
+</div>
+{% endblock sidebar %}
+
+{% block breadcrumb %}
+<a href="{% url 'constructeur_dashboard' %}">Dashboard</a>
+<span class="btp-breadcrumb-separator">/</span>
+<span class="btp-breadcrumb-current">Historique présences</span>
+{% endblock breadcrumb %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="btp-page-header">
+    <div>
+        <h1 class="btp-page-title">Historique des présences</h1>
+        <p class="btp-page-subtitle">Consultez l'historique complet des présences</p>
+    </div>
+    <a href="{% url 'attendance_add' %}" class="btp-btn btp-btn-primary">
+        <i class="bi bi-plus-circle"></i>
+        Marquer présence
+    </a>
+</div>
+
+<!-- Attendance Table -->
+<div class="btp-card">
+    <div class="btp-card-header">
+        <h3 class="btp-card-title">
+            <i class="bi bi-list-check"></i>
+            Tous les enregistrements
+        </h3>
+    </div>
+    <div class="btp-card-body p-0">
+        {% if records %}
+        <div class="btp-table-wrapper">
+            <table class="btp-table">
+                <thead>
+                    <tr>
+                        <th>Ouvrier</th>
+                        <th>Date</th>
+                        <th>Statut</th>
+                        <th>Motif</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in records %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="btp-user-avatar" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                    {{ r.worker.nom|slice:":1"|upper }}
+                                </div>
+                                <strong>{{ r.worker.nom_complet }}</strong>
+                            </div>
+                        </td>
+                        <td>{{ r.date|date:"d/m/Y" }}</td>
+                        <td>
+                            {% if r.status == 'present' %}
+                            <span class="btp-badge termine"><i class="bi bi-check-circle-fill me-1"></i> Présent</span>
+                            {% else %}
+                            <span class="btp-badge annule"><i class="bi bi-x-circle-fill me-1"></i> Absent</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ r.motif|default:"-" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="btp-empty-state">
+            <div class="btp-empty-icon">
+                <i class="bi bi-calendar-x"></i>
+            </div>
+            <h4>Aucun enregistrement</h4>
+            <p class="text-muted">Aucune présence n'a encore été enregistrée.</p>
+            <a href="{% url 'attendance_daily_board' %}" class="btp-btn btp-btn-primary">
+                <i class="bi bi-calendar-check"></i>
+                Tableau du jour
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

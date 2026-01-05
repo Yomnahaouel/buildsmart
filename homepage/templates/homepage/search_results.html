@@ -1,0 +1,247 @@
+{% extends 'homepage/base_public.html' %}
+{% load static %}
+
+{% block title %}Rechercher un constructeur - BuildSmart{% endblock %}
+
+{% block content %}
+<div style="padding-top: 100px; min-height: 100vh; background: #f8fafc;">
+    <div class="container py-5">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'homepage:landing' %}">Accueil</a></li>
+                        <li class="breadcrumb-item active">Recherche constructeurs</li>
+                    </ol>
+                </nav>
+                <h1 class="fw-bold mb-2">
+                    <i class="bi bi-search text-primary"></i> Trouver un constructeur
+                </h1>
+                <p class="text-muted">
+                    {% if total_results %}
+                        {{ total_results }} constructeur{{ total_results|pluralize }} trouvé{{ total_results|pluralize }}
+                        {% if user_location %}près de <strong>{{ user_location.display_name|truncatechars:50 }}</strong>{% endif %}
+                    {% else %}
+                        Recherchez des professionnels de la construction près de chez vous
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <!-- Filtres sidebar -->
+            <div class="col-lg-3 mb-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">
+                            <i class="bi bi-funnel text-primary"></i> Filtres
+                        </h5>
+                        
+                        <form method="get" action="{% url 'homepage:search' %}">
+                            <div class="mb-3">
+                                <label class="form-label fw-medium">Ville</label>
+                                <input type="text" name="ville" class="form-control" 
+                                       value="{{ form.ville.value|default:'' }}"
+                                       placeholder="Ex: Paris, Lyon...">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-medium">Code postal</label>
+                                <input type="text" name="code_postal" class="form-control" 
+                                       value="{{ form.code_postal.value|default:'' }}"
+                                       placeholder="Ex: 75001">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-medium">Rayon (km)</label>
+                                <select name="rayon" class="form-select">
+                                    <option value="10" {% if form.rayon.value == 10 %}selected{% endif %}>10 km</option>
+                                    <option value="25" {% if form.rayon.value == 25 %}selected{% endif %}>25 km</option>
+                                    <option value="50" {% if form.rayon.value == 50 or not form.rayon.value %}selected{% endif %}>50 km</option>
+                                    <option value="100" {% if form.rayon.value == 100 %}selected{% endif %}>100 km</option>
+                                    <option value="200" {% if form.rayon.value == 200 %}selected{% endif %}>200 km</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label fw-medium">Spécialité</label>
+                                <select name="specialite" class="form-select">
+                                    <option value="">Toutes spécialités</option>
+                                    {% for value, label in specialites %}
+                                        <option value="{{ value }}" {% if form.specialite.value == value %}selected{% endif %}>
+                                            {{ label }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-search me-2"></i> Rechercher
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- CTA Devis -->
+                <div class="card border-0 bg-primary text-white mt-4">
+                    <div class="card-body text-center py-4">
+                        <i class="bi bi-calculator fs-1 mb-3"></i>
+                        <h5 class="fw-bold">Besoin d'une estimation ?</h5>
+                        <p class="small opacity-75">Obtenez un devis gratuit grâce à notre IA</p>
+                        <a href="{% url 'homepage:devis_form' %}" class="btn btn-warning">
+                            Estimer mon projet
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Résultats -->
+            <div class="col-lg-9">
+                {% if constructeurs %}
+                    <div class="row g-4">
+                        {% for item in constructeurs %}
+                        <div class="col-md-6">
+                            <div class="card border-0 shadow-sm h-100 constructeur-card">
+                                <div class="card-body">
+                                    <div class="d-flex gap-3">
+                                        <div class="constructeur-logo" style="min-width: 70px; height: 70px;">
+                                            {% if item.profile.logo %}
+                                                <img src="{{ item.profile.logo.url }}" 
+                                                     alt="{{ item.profile.nom_entreprise }}"
+                                                     class="w-100 h-100 object-fit-cover rounded">
+                                            {% else %}
+                                                <i class="bi bi-building fs-3"></i>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <h5 class="fw-bold mb-1">{{ item.profile.nom_entreprise }}</h5>
+                                                    <p class="text-muted small mb-1">
+                                                        {{ item.profile.get_specialite_principale_display }}
+                                                    </p>
+                                                </div>
+                                                {% if item.profile.est_verifie %}
+                                                <span class="badge bg-success">
+                                                    <i class="bi bi-patch-check-fill"></i> Vérifié
+                                                </span>
+                                                {% endif %}
+                                            </div>
+                                            
+                                            <!-- Étoiles -->
+                                            <div class="mb-2">
+                                                {% if item.note_moyenne %}
+                                                    <span class="text-warning">
+                                                        {% for i in "12345" %}
+                                                            {% if forloop.counter <= item.note_moyenne %}
+                                                                <i class="bi bi-star-fill"></i>
+                                                            {% else %}
+                                                                <i class="bi bi-star"></i>
+                                                            {% endif %}
+                                                        {% endfor %}
+                                                    </span>
+                                                    <span class="text-muted small ms-1">
+                                                        ({{ item.nombre_avis }} avis)
+                                                    </span>
+                                                {% else %}
+                                                    <span class="text-muted small">Pas encore d'avis</span>
+                                                {% endif %}
+                                            </div>
+                                            
+                                            <!-- Infos -->
+                                            <div class="d-flex flex-wrap gap-3 text-muted small">
+                                                {% if item.distance is not None %}
+                                                <span>
+                                                    <i class="bi bi-geo-alt text-primary"></i> 
+                                                    {{ item.distance }} km
+                                                </span>
+                                                {% endif %}
+                                                <span>
+                                                    <i class="bi bi-briefcase text-primary"></i> 
+                                                    {{ item.profile.projets_realises }} projets
+                                                </span>
+                                                <span>
+                                                    <i class="bi bi-award text-primary"></i> 
+                                                    {{ item.profile.annees_experience }} ans d'exp.
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    {% if item.profile.description %}
+                                    <p class="text-muted small mt-3 mb-0">
+                                        {{ item.profile.description|truncatechars:120 }}
+                                    </p>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="card-footer bg-white border-top">
+                                    <div class="d-flex gap-2">
+                                        <a href="{% url 'homepage:constructeur_profile' item.profile.pk %}" 
+                                           class="btn btn-outline-primary btn-sm flex-grow-1">
+                                            <i class="bi bi-eye"></i> Voir le profil
+                                        </a>
+                                        <a href="{% url 'homepage:devis_form' %}" 
+                                           class="btn btn-primary btn-sm flex-grow-1">
+                                            <i class="bi bi-envelope"></i> Contacter
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if constructeurs.has_other_pages %}
+                    <nav class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if constructeurs.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ constructeurs.previous_page_number }}&{{ request.GET.urlencode }}">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                            
+                            {% for num in constructeurs.paginator.page_range %}
+                                {% if constructeurs.number == num %}
+                                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                                {% elif num > constructeurs.number|add:'-3' and num < constructeurs.number|add:'3' %}
+                                <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if constructeurs.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ constructeurs.next_page_number }}">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                    
+                {% else %}
+                    <!-- Pas de résultats -->
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center py-5">
+                            <i class="bi bi-search fs-1 text-muted mb-3"></i>
+                            <h4>Aucun constructeur trouvé</h4>
+                            <p class="text-muted mb-4">
+                                Essayez d'élargir votre zone de recherche ou de modifier vos critères.
+                            </p>
+                            <a href="{% url 'homepage:search' %}" class="btn btn-primary">
+                                <i class="bi bi-arrow-clockwise me-2"></i> Réinitialiser la recherche
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

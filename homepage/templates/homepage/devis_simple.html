@@ -1,0 +1,500 @@
+{% extends 'homepage/base_public.html' %}
+{% load static %}
+
+{% block title %}Estimation de projet - BuildSmart{% endblock %}
+
+{% block extra_css %}
+<style>
+    .estimation-section {
+        padding-top: 100px;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 50%, #1e3a5f 100%);
+    }
+    
+    .form-card {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+    }
+    
+    .form-header {
+        background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+    }
+    
+    .form-header h2 {
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .form-body {
+        padding: 2rem;
+    }
+    
+    .field-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .field-group label {
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    
+    .field-group label i {
+        color: #0d9488;
+        margin-right: 0.5rem;
+    }
+    
+    /* Finition buttons */
+    .finition-group {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.75rem;
+    }
+    
+    .finition-option {
+        position: relative;
+    }
+    
+    .finition-option input {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    
+    .finition-option label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 1rem 0.5rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+    
+    .finition-option label:hover {
+        border-color: #0d9488;
+        background: #f0fdfa;
+    }
+    
+    .finition-option input:checked + label {
+        border-color: #0d9488;
+        background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+        box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+    }
+    
+    .finition-option .icon {
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .finition-option .name {
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+    
+    .finition-option .price-diff {
+        font-size: 0.75rem;
+        color: #64748b;
+    }
+    
+    /* Estimation result */
+    .estimation-result {
+        display: none;
+        margin-top: 2rem;
+        padding: 2rem;
+        background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+        border-radius: 16px;
+        border: 2px solid #0d9488;
+    }
+    
+    .estimation-result.show {
+        display: block;
+        animation: slideIn 0.5s ease;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .result-header {
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+    
+    .result-header h3 {
+        color: #0d9488;
+        font-weight: 700;
+    }
+    
+    .result-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+    }
+    
+    .result-item {
+        background: white;
+        border-radius: 12px;
+        padding: 1.25rem;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    
+    .result-item .icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .result-item .value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e293b;
+    }
+    
+    .result-item .label {
+        font-size: 0.85rem;
+        color: #64748b;
+    }
+    
+    .result-item.cost .icon { color: #0d9488; }
+    .result-item.duration .icon { color: #f59e0b; }
+    .result-item.workers .icon { color: #6366f1; }
+    
+    .cost-range {
+        font-size: 0.9rem;
+        color: #64748b;
+        margin-top: 0.25rem;
+    }
+    
+    .btn-estimate {
+        background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+        border: none;
+        padding: 1rem 2rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 12px;
+        color: white;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-estimate:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(13, 148, 136, 0.4);
+        color: white;
+    }
+    
+    .btn-estimate:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    .confidence-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        background: white;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        margin-top: 1rem;
+    }
+    
+    .confidence-badge .score {
+        font-weight: 700;
+        color: #0d9488;
+    }
+    
+    /* Loading spinner */
+    .spinner {
+        display: none;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255,255,255,0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 1s ease-in-out infinite;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    .btn-estimate.loading .spinner {
+        display: inline-block;
+        margin-right: 0.5rem;
+    }
+    
+    .btn-estimate.loading .btn-text {
+        opacity: 0.7;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .finition-group {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .result-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="estimation-section">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="form-card">
+                    <!-- Header -->
+                    <div class="form-header">
+                        <h2><i class="bi bi-calculator me-2"></i>Estimation instantanée</h2>
+                        <p class="mb-0 opacity-75">Obtenez une estimation précise basée sur l'IA et les données tunisiennes</p>
+                    </div>
+                    
+                    <!-- Form Body -->
+                    <div class="form-body">
+                        <form id="devisForm">
+                            {% csrf_token %}
+                            
+                            <div class="row">
+                                <!-- Gouvernorat -->
+                                <div class="col-md-6">
+                                    <div class="field-group">
+                                        <label><i class="bi bi-geo-alt"></i>Gouvernorat</label>
+                                        {{ form.gouvernorat }}
+                                    </div>
+                                </div>
+                                
+                                <!-- Type de projet -->
+                                <div class="col-md-6">
+                                    <div class="field-group">
+                                        <label><i class="bi bi-building"></i>Type de projet</label>
+                                        {{ form.type_projet }}
+                                    </div>
+                                </div>
+                                
+                                <!-- Surface -->
+                                <div class="col-md-4">
+                                    <div class="field-group">
+                                        <label><i class="bi bi-arrows-angle-expand"></i>Surface (m²)</label>
+                                        {{ form.surface }}
+                                    </div>
+                                </div>
+                                
+                                <!-- Nombre de pièces -->
+                                <div class="col-md-4">
+                                    <div class="field-group">
+                                        <label><i class="bi bi-door-open"></i>Nombre de pièces</label>
+                                        {{ form.nombre_pieces }}
+                                    </div>
+                                </div>
+                                
+                                <!-- Nombre d'étages -->
+                                <div class="col-md-4">
+                                    <div class="field-group">
+                                        <label><i class="bi bi-layers"></i>Nombre d'étages</label>
+                                        {{ form.nombre_etages }}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Niveau de finition -->
+                            <div class="field-group">
+                                <label><i class="bi bi-stars"></i>Niveau de finition</label>
+                                <div class="finition-group">
+                                    <div class="finition-option">
+                                        <input type="radio" name="niveau_finition" value="economique" id="fin_eco">
+                                        <label for="fin_eco">
+                                            <span class="icon">💰</span>
+                                            <span class="name">Économique</span>
+                                            <span class="price-diff">-30%</span>
+                                        </label>
+                                    </div>
+                                    <div class="finition-option">
+                                        <input type="radio" name="niveau_finition" value="standard" id="fin_std" checked>
+                                        <label for="fin_std">
+                                            <span class="icon">🏠</span>
+                                            <span class="name">Standard</span>
+                                            <span class="price-diff">Base</span>
+                                        </label>
+                                    </div>
+                                    <div class="finition-option">
+                                        <input type="radio" name="niveau_finition" value="premium" id="fin_prem">
+                                        <label for="fin_prem">
+                                            <span class="icon">✨</span>
+                                            <span class="name">Premium</span>
+                                            <span class="price-diff">+40%</span>
+                                        </label>
+                                    </div>
+                                    <div class="finition-option">
+                                        <input type="radio" name="niveau_finition" value="luxe" id="fin_luxe">
+                                        <label for="fin_luxe">
+                                            <span class="icon">👑</span>
+                                            <span class="name">Luxe</span>
+                                            <span class="price-diff">+100%</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Mois de début (optionnel) -->
+                            <div class="field-group">
+                                <label><i class="bi bi-calendar3"></i>Mois de début prévu (optionnel)</label>
+                                {{ form.mois_debut }}
+                            </div>
+                            
+                            <!-- Bouton Estimation -->
+                            <button type="submit" class="btn btn-estimate" id="btnEstimate">
+                                <span class="spinner"></span>
+                                <span class="btn-text">
+                                    <i class="bi bi-lightning-charge me-2"></i>Obtenir mon estimation
+                                </span>
+                            </button>
+                        </form>
+                        
+                        <!-- Résultat de l'estimation -->
+                        <div class="estimation-result" id="estimationResult">
+                            <div class="result-header">
+                                <h3><i class="bi bi-check-circle me-2"></i>Votre estimation</h3>
+                                <p class="text-muted mb-0">Basée sur notre modèle IA entraîné sur des données tunisiennes</p>
+                            </div>
+                            
+                            <div class="result-grid">
+                                <div class="result-item cost">
+                                    <div class="icon"><i class="bi bi-cash-stack"></i></div>
+                                    <div class="value" id="resultCost">-</div>
+                                    <div class="label">Coût estimé (TND)</div>
+                                    <div class="cost-range" id="resultRange">-</div>
+                                </div>
+                                
+                                <div class="result-item duration">
+                                    <div class="icon"><i class="bi bi-clock-history"></i></div>
+                                    <div class="value" id="resultDuration">-</div>
+                                    <div class="label">Durée estimée</div>
+                                </div>
+                                
+                                <div class="result-item workers">
+                                    <div class="icon"><i class="bi bi-people"></i></div>
+                                    <div class="value" id="resultWorkers">-</div>
+                                    <div class="label">Ouvriers recommandés</div>
+                                </div>
+                            </div>
+                            
+                            <div class="text-center">
+                                <div class="confidence-badge">
+                                    <i class="bi bi-shield-check me-1"></i>
+                                    Niveau de confiance: <span class="score" id="resultConfidence">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Info ML -->
+                <div class="text-center mt-4 text-white-50">
+                    <small>
+                        <i class="bi bi-cpu me-1"></i>
+                        Modèle entraîné sur <span id="datasetInfo">500+</span> projets tunisiens
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('devisForm');
+    const btnEstimate = document.getElementById('btnEstimate');
+    const resultDiv = document.getElementById('estimationResult');
+    
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        // Validation basique
+        const gouvernorat = document.getElementById('gouvernorat').value;
+        const typeProjet = document.getElementById('type_projet').value;
+        const surface = document.getElementById('surface').value;
+        
+        if (!gouvernorat || !typeProjet || !surface) {
+            alert('Veuillez remplir tous les champs obligatoires');
+            return;
+        }
+        
+        // Montrer le loading
+        btnEstimate.classList.add('loading');
+        btnEstimate.disabled = true;
+        
+        // Récupérer les données du formulaire
+        const formData = new FormData(form);
+        const params = new URLSearchParams();
+        
+        params.append('gouvernorat', gouvernorat);
+        params.append('type_projet', typeProjet);
+        params.append('surface', surface);
+        params.append('nombre_pieces', document.getElementById('nombre_pieces').value || 4);
+        params.append('nombre_etages', document.getElementById('nombre_etages').value || 1);
+        params.append('niveau_finition', document.querySelector('input[name="niveau_finition"]:checked').value);
+        
+        const moisDebut = document.getElementById('mois_debut').value;
+        if (moisDebut) {
+            params.append('mois_debut', moisDebut);
+        }
+        
+        try {
+            const response = await fetch(`{% url 'homepage:api_estimation_simple' %}?${params.toString()}`);
+            const data = await response.json();
+            
+            if (data.error) {
+                alert('Erreur: ' + data.error);
+                return;
+            }
+            
+            // Afficher les résultats
+            document.getElementById('resultCost').textContent = formatNumber(data.cout_moyen) + ' TND';
+            document.getElementById('resultRange').textContent = 
+                `Entre ${formatNumber(data.cout_min)} et ${formatNumber(data.cout_max)} TND`;
+            document.getElementById('resultDuration').textContent = 
+                data.duree_jours + ' jours (' + data.duree_mois + ' mois)';
+            document.getElementById('resultWorkers').textContent = data.nb_ouvriers + ' personnes';
+            document.getElementById('resultConfidence').textContent = 
+                Math.round(data.confiance * 100) + '%';
+            
+            resultDiv.classList.add('show');
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+        } catch (error) {
+            console.error('Erreur:', error);
+            alert('Une erreur est survenue. Veuillez réessayer.');
+        } finally {
+            btnEstimate.classList.remove('loading');
+            btnEstimate.disabled = false;
+        }
+    });
+    
+    function formatNumber(num) {
+        return new Intl.NumberFormat('fr-TN').format(Math.round(num));
+    }
+});
+</script>
+{% endblock %}

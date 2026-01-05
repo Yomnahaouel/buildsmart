@@ -1,0 +1,102 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Marquer présence — BuildSmart{% endblock %}
+
+{% block sidebar %}
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Principal</div>
+    <a href="{% url 'constructeur_dashboard' %}" class="btp-nav-link">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Présences</div>
+    <a href="{% url 'attendance_daily_board' %}" class="btp-nav-link">
+        <i class="bi bi-calendar-check"></i>
+        <span>Tableau du jour</span>
+    </a>
+    <a href="{% url 'attendance_list' %}" class="btp-nav-link">
+        <i class="bi bi-list-check"></i>
+        <span>Historique</span>
+    </a>
+</div>
+{% endblock sidebar %}
+
+{% block breadcrumb %}
+<a href="{% url 'constructeur_dashboard' %}">Dashboard</a>
+<span class="btp-breadcrumb-separator">/</span>
+<a href="{% url 'attendance_list' %}">Présences</a>
+<span class="btp-breadcrumb-separator">/</span>
+<span class="btp-breadcrumb-current">Marquer</span>
+{% endblock breadcrumb %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="btp-card">
+            <div class="btp-card-header">
+                <h3 class="btp-card-title">
+                    <i class="bi bi-calendar-check"></i>
+                    Marquer la présence
+                </h3>
+                <span class="btp-badge en_cours">{{ today }}</span>
+            </div>
+            <div class="btp-card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="btp-form-group mb-3">
+                        <label class="btp-form-label" for="id_worker">
+                            <i class="bi bi-person me-1"></i> Ouvrier
+                        </label>
+                        {{ form.worker }}
+                    </div>
+
+                    <div class="btp-form-group mb-3">
+                        <label class="btp-form-label" for="id_status">
+                            <i class="bi bi-check-circle me-1"></i> Statut
+                        </label>
+                        {{ form.status }}
+                    </div>
+
+                    <div class="btp-form-group mb-4" id="motif-field">
+                        <label class="btp-form-label" for="id_motif">
+                            <i class="bi bi-chat-left-text me-1"></i> Motif d'absence
+                        </label>
+                        {{ form.motif }}
+                        <small class="text-muted">Obligatoire en cas d'absence</small>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btp-btn btp-btn-primary">
+                            <i class="bi bi-check-lg"></i>
+                            Enregistrer
+                        </button>
+                        <a href="{% url 'attendance_list' %}" class="btp-btn btp-btn-outline">
+                            Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    const status = document.querySelector('[name="status"]');
+    const motif = document.getElementById('motif-field');
+    
+    function toggle(){
+        if(!status || !motif) return;
+        motif.style.display = status.value === 'absent' ? 'block' : 'none';
+    }
+    
+    toggle();
+    if(status) status.addEventListener('change', toggle);
+});
+</script>
+{% endblock %}

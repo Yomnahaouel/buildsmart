@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{% block title %}BuildSmart{% endblock %}</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- BuildSmart CSS -->
+    <link href="{% static 'css/buildsmart.css' %}" rel="stylesheet">
+</head>
+<body class="btp-app">
+
+{% if user.is_authenticated %}
+    <!-- Sidebar Overlay (mobile) -->
+    <div class="btp-sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar -->
+    <aside class="btp-sidebar" id="sidebar">
+        <div class="btp-sidebar-header">
+            <div class="btp-logo">
+                <i class="bi bi-building"></i>
+            </div>
+            <div class="btp-brand">Build<span>Smart</span></div>
+        </div>
+
+        <nav class="btp-nav">
+            {% block sidebar %}
+            <!-- Navigation par défaut - sera override par les templates enfants -->
+            <div class="btp-nav-section">
+                <div class="btp-nav-title">Navigation</div>
+                <a href="{% url 'dashboard' %}" class="btp-nav-link active">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Dashboard</span>
+                </a>
+            </div>
+            {% endblock sidebar %}
+        </nav>
+
+        <div class="btp-sidebar-footer">
+            <div class="btp-user-info">
+                <div class="btp-user-avatar">
+                    {{ user.username|slice:":1"|upper }}
+                </div>
+                <div class="btp-user-details">
+                    <div class="btp-user-name">{{ user.username }}</div>
+                    <div class="btp-user-role">
+                        {% if user.role == 'client' %}
+                            Client
+                        {% elif user.role == 'constructor' %}
+                            Constructeur
+                        {% else %}
+                            {{ user.role }}
+                        {% endif %}
+                    </div>
+                </div>
+                <a href="{% url 'logout' %}" class="btp-btn btp-btn-ghost" title="Déconnexion">
+                    <i class="bi bi-box-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="btp-main">
+        <!-- Topbar -->
+        <header class="btp-topbar">
+            <div class="btp-topbar-left">
+                <button class="btp-toggle-sidebar" onclick="toggleSidebar()">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="btp-breadcrumb">
+                    {% block breadcrumb %}
+                    <a href="{% url 'dashboard' %}">Accueil</a>
+                    {% endblock breadcrumb %}
+                </div>
+            </div>
+            <div class="btp-topbar-right">
+                <button class="btp-topbar-btn" title="Notifications">
+                    <i class="bi bi-bell"></i>
+                </button>
+                <div class="dropdown">
+                    <button class="btp-topbar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background: none;">
+                        <div class="btp-user-avatar" style="width: 36px; height: 36px; font-size: 0.9rem;">
+                            {{ user.username|slice:":1"|upper }}
+                        </div>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><span class="dropdown-item-text fw-semibold">{{ user.username }}</span></li>
+                        <li><span class="dropdown-item-text text-muted small">
+                            {% if user.role == 'client' %}Client{% elif user.role == 'constructor' %}Constructeur{% endif %}
+                        </span></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Mon profil</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Paramètres</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <main class="btp-content">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="btp-alert btp-alert-{{ message.tags }} fade-in">
+                        {% if message.tags == 'success' %}
+                            <i class="bi bi-check-circle-fill"></i>
+                        {% elif message.tags == 'error' or message.tags == 'danger' %}
+                            <i class="bi bi-exclamation-circle-fill"></i>
+                        {% elif message.tags == 'warning' %}
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                        {% else %}
+                            <i class="bi bi-info-circle-fill"></i>
+                        {% endif %}
+                        <div>{{ message }}</div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Footer -->
+        <footer class="btp-footer">
+            <span>&copy; 2025 BuildSmart - Gestion professionnelle de chantiers</span>
+        </footer>
+    </div>
+
+{% else %}
+    <!-- Layout pour utilisateurs non connectés -->
+    <div class="btp-auth-layout">
+        {% block auth_content %}{% endblock %}
+    </div>
+{% endif %}
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Toggle sidebar on mobile
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        sidebar.classList.toggle('open');
+        overlay.classList.toggle('open');
+    }
+
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (sidebar) sidebar.classList.remove('open');
+            if (overlay) overlay.classList.remove('open');
+        }
+    });
+</script>
+
+</body>
+</html>

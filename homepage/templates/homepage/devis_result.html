@@ -1,0 +1,284 @@
+{% extends 'homepage/base_public.html' %}
+{% load static %}
+
+{% block title %}Estimation de votre projet - BuildSmart{% endblock %}
+
+{% block extra_css %}
+<style>
+    .result-section {
+        padding-top: 100px;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    }
+    
+    .result-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+    
+    .result-header {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 3rem 2rem;
+        text-align: center;
+    }
+    
+    .success-icon {
+        width: 80px;
+        height: 80px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        font-size: 2.5rem;
+    }
+    
+    .estimation-card {
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        border: 2px solid #3b82f6;
+        border-radius: 16px;
+        padding: 2rem;
+        margin: -3rem 2rem 2rem;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .estimation-main-price {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #1e40af;
+    }
+    
+    .detail-item {
+        padding: 1rem 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .detail-item:last-child {
+        border-bottom: none;
+    }
+    
+    .constructeur-mini-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .constructeur-mini-card:hover {
+        border-color: #3b82f6;
+        box-shadow: 0 5px 20px rgba(59, 130, 246, 0.15);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="result-section">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="result-card">
+                    <!-- Header -->
+                    <div class="result-header">
+                        <div class="success-icon">
+                            <i class="bi bi-check-lg"></i>
+                        </div>
+                        <h2 class="fw-bold mb-2">Votre demande a été enregistrée !</h2>
+                        <p class="opacity-75 mb-0">
+                            Référence : <strong>#{{ devis.pk }}</strong>
+                        </p>
+                    </div>
+                    
+                    <!-- Estimation Card -->
+                    <div class="estimation-card">
+                        <div class="row align-items-center">
+                            <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                                <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-3">
+                                    <div class="bg-primary rounded-circle p-3">
+                                        <i class="bi bi-robot text-white fs-3"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="fw-bold text-primary mb-0">Estimation IA</h4>
+                                        <small class="text-muted">Basée sur les données du marché</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 text-center text-md-end">
+                                {% if devis.estimation_cout_min and devis.estimation_cout_max %}
+                                    <div class="estimation-main-price">
+                                        {{ devis.estimation_cout_min|floatformat:0 }} TND - {{ devis.estimation_cout_max|floatformat:0 }} TND
+                                    </div>
+                                    <small class="text-muted">
+                                        Moyenne : <strong>{{ devis.estimation_moyenne|floatformat:0 }} TND</strong>
+                                    </small>
+                                {% else %}
+                                    <div class="estimation-main-price text-muted">
+                                        Estimation en cours...
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <hr class="my-3">
+                        
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <i class="bi bi-calendar3 text-primary fs-4"></i>
+                                <div class="fw-bold">{{ devis.estimation_duree|default:"--" }} jours</div>
+                                <small class="text-muted">Durée estimée</small>
+                            </div>
+                            <div class="col-4">
+                                <i class="bi bi-people text-primary fs-4"></i>
+                                <div class="fw-bold">{{ devis.estimation_ouvriers|default:"--" }}</div>
+                                <small class="text-muted">Ouvriers</small>
+                            </div>
+                            <div class="col-4">
+                                <i class="bi bi-rulers text-primary fs-4"></i>
+                                <div class="fw-bold">{{ devis.surface }} m²</div>
+                                <small class="text-muted">Surface</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Détails du projet -->
+                    <div class="p-4">
+                        <h4 class="fw-bold mb-3">
+                            <i class="bi bi-clipboard-data text-primary"></i> Récapitulatif de votre projet
+                        </h4>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="detail-item d-flex justify-content-between">
+                                    <span class="text-muted">Client</span>
+                                    <strong>{{ devis.nom_complet }}</strong>
+                                </div>
+                                <div class="detail-item d-flex justify-content-between">
+                                    <span class="text-muted">Email</span>
+                                    <strong>{{ devis.email }}</strong>
+                                </div>
+                                <div class="detail-item d-flex justify-content-between">
+                                    <span class="text-muted">Téléphone</span>
+                                    <strong>{{ devis.telephone }}</strong>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="detail-item d-flex justify-content-between">
+                                    <span class="text-muted">Localisation</span>
+                                    <strong>{{ devis.ville }}, {{ devis.gouvernorat|default:devis.code_postal }}</strong>
+                                </div>
+                                <div class="detail-item d-flex justify-content-between">
+                                    <span class="text-muted">Type de projet</span>
+                                    <strong>{{ devis.type_projet|default:"Non spécifié" }}</strong>
+                                </div>
+                                <div class="detail-item d-flex justify-content-between">
+                                    <span class="text-muted">Niveau de finition</span>
+                                    <strong>{{ devis.get_niveau_finition_display }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if devis.description_projet %}
+                        <div class="mt-3 p-3 bg-light rounded">
+                            <h6 class="fw-bold mb-2">Description du projet</h6>
+                            <p class="mb-0">{{ devis.description_projet }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Constructeurs recommandés -->
+                    {% if constructeurs %}
+                    <div class="p-4 bg-light">
+                        <h4 class="fw-bold mb-3">
+                            <i class="bi bi-geo-alt text-primary"></i> Constructeurs à proximité
+                        </h4>
+                        <p class="text-muted mb-4">
+                            Ces constructeurs interviennent dans votre zone et correspondent à votre projet.
+                        </p>
+                        
+                        <div class="row g-3">
+                            {% for item in constructeurs %}
+                            <div class="col-md-6">
+                                <div class="constructeur-mini-card bg-white">
+                                    <div class="d-flex gap-3">
+                                        <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                             style="width: 60px; height: 60px;">
+                                            {% if item.profile.logo %}
+                                                <img src="{{ item.profile.logo.url }}" 
+                                                     class="w-100 h-100 object-fit-cover rounded">
+                                            {% else %}
+                                                <i class="bi bi-building text-primary fs-4"></i>
+                                            {% endif %}
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <h6 class="fw-bold mb-1">{{ item.profile.nom_entreprise }}</h6>
+                                                {% if item.profile.est_verifie %}
+                                                <span class="badge bg-success small">Vérifié</span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="text-muted small mb-2">
+                                                {{ item.profile.get_specialite_principale_display }}
+                                            </div>
+                                            <div class="d-flex gap-3 small">
+                                                <span><i class="bi bi-geo-alt text-primary"></i> {{ item.distance }} km</span>
+                                                {% if item.note_moyenne %}
+                                                <span class="text-warning">
+                                                    <i class="bi bi-star-fill"></i> {{ item.note_moyenne }}
+                                                </span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3">
+                                        <a href="{% url 'homepage:constructeur_profile' item.profile.pk %}" 
+                                           class="btn btn-outline-primary btn-sm w-100">
+                                            Voir le profil
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Actions -->
+                    <div class="p-4 text-center border-top">
+                        <p class="text-muted mb-3">
+                            <i class="bi bi-envelope-check text-success"></i>
+                            Un récapitulatif a été envoyé à <strong>{{ devis.email }}</strong>
+                        </p>
+                        
+                        <div class="d-flex justify-content-center gap-3 flex-wrap">
+                            <a href="{% url 'homepage:landing' %}" class="btn btn-outline-primary">
+                                <i class="bi bi-house me-2"></i> Retour à l'accueil
+                            </a>
+                            <a href="{% url 'homepage:search' %}" class="btn btn-primary">
+                                <i class="bi bi-search me-2"></i> Voir plus de constructeurs
+                            </a>
+                            {% if not user.is_authenticated %}
+                            <a href="{% url 'register' %}" class="btn btn-success">
+                                <i class="bi bi-person-plus me-2"></i> Créer un compte
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Note informative -->
+                <div class="text-center mt-4">
+                    <div class="alert alert-info d-inline-block">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Important :</strong> Cette estimation est indicative et peut varier selon les spécificités de votre projet.
+                        Les constructeurs vous fourniront des devis détaillés et personnalisés.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

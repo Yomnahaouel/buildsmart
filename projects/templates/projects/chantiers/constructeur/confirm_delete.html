@@ -1,0 +1,78 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Supprimer {{ chantier.nom }} — BuildSmart{% endblock %}
+
+{% block sidebar %}
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Principal</div>
+    <a href="{% url 'constructeur_dashboard' %}" class="btp-nav-link">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Gestion Chantiers</div>
+    <a href="{% url 'projects:chantier_list' %}" class="btp-nav-link">
+        <i class="bi bi-building"></i>
+        <span>Mes chantiers</span>
+    </a>
+</div>
+{% endblock sidebar %}
+
+{% block breadcrumb %}
+<a href="{% url 'constructeur_dashboard' %}">Dashboard</a>
+<span class="btp-breadcrumb-separator">/</span>
+<a href="{% url 'projects:chantier_list' %}">Chantiers</a>
+<span class="btp-breadcrumb-separator">/</span>
+<span class="btp-breadcrumb-current">Supprimer</span>
+{% endblock breadcrumb %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="btp-card">
+            <div class="btp-card-header" style="background: var(--btp-danger); color: white;">
+                <h3 class="btp-card-title mb-0">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    Confirmation de suppression
+                </h3>
+            </div>
+            <div class="btp-card-body text-center py-5">
+                <div class="mb-4">
+                    <div style="width: 80px; height: 80px; background: rgba(220, 38, 38, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                        <i class="bi bi-trash" style="font-size: 2.5rem; color: var(--btp-danger);"></i>
+                    </div>
+                </div>
+                
+                <h4 class="mb-3">Supprimer ce chantier ?</h4>
+                <p class="text-muted mb-4">
+                    Voulez-vous vraiment supprimer le chantier<br>
+                    <strong class="text-dark fs-5">« {{ chantier.nom }} »</strong> ?
+                </p>
+                
+                <div class="btp-alert btp-alert-danger mb-4" style="text-align: left;">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <div>
+                        <strong>Attention :</strong> Cette action est irréversible.<br>
+                        Toutes les données associées seront définitivement supprimées.
+                    </div>
+                </div>
+
+                <form method="post" class="d-flex justify-content-center gap-3">
+                    {% csrf_token %}
+                    <a href="{% url 'projects:chantier_list' %}" class="btp-btn btp-btn-outline">
+                        <i class="bi bi-x-lg"></i>
+                        Annuler
+                    </a>
+                    <button type="submit" class="btp-btn btp-btn-danger">
+                        <i class="bi bi-trash"></i>
+                        Oui, supprimer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

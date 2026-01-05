@@ -1,0 +1,150 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}{% if editing or form.instance.pk %}Modifier{% else %}Ajouter{% endif %} un ouvrier — BuildSmart{% endblock %}
+
+{% block sidebar %}
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Principal</div>
+    <a href="{% url 'constructeur_dashboard' %}" class="btp-nav-link">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Gestion Chantiers</div>
+    <a href="{% url 'projects:chantier_list' %}" class="btp-nav-link">
+        <i class="bi bi-building"></i>
+        <span>Mes chantiers</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Équipe</div>
+    <a href="{% url 'workers:worker_list' %}" class="btp-nav-link">
+        <i class="bi bi-people"></i>
+        <span>Ouvriers</span>
+    </a>
+    <a href="{% url 'workers:add_worker' %}" class="btp-nav-link active">
+        <i class="bi bi-person-plus"></i>
+        <span>Ajouter ouvrier</span>
+    </a>
+</div>
+{% endblock sidebar %}
+
+{% block breadcrumb %}
+<a href="{% url 'constructeur_dashboard' %}">Dashboard</a>
+<span class="btp-breadcrumb-separator">/</span>
+<a href="{% url 'workers:worker_list' %}">Ouvriers</a>
+<span class="btp-breadcrumb-separator">/</span>
+<span class="btp-breadcrumb-current">{% if editing or form.instance.pk %}Modifier{% else %}Ajouter{% endif %}</span>
+{% endblock breadcrumb %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="btp-page-header">
+    <div>
+        <h1 class="btp-page-title">
+            {% if editing or form.instance.pk %}Modifier l'ouvrier{% else %}Ajouter un ouvrier{% endif %}
+        </h1>
+        <p class="btp-page-subtitle">
+            {% if editing or form.instance.pk %}Mettez à jour les informations{% else %}Remplissez les informations du nouvel ouvrier{% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="btp-card">
+            <div class="btp-card-header">
+                <h3 class="btp-card-title">
+                    <i class="bi bi-person-badge"></i>
+                    Informations de l'ouvrier
+                </h3>
+            </div>
+            <div class="btp-card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row g-3">
+                        {% for field in form %}
+                        <div class="{% if field.name == 'chantiers' %}col-12{% else %}col-md-6{% endif %}">
+                            <div class="btp-form-group">
+                                <label class="btp-form-label" for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                    {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                <small class="text-muted">{{ field.help_text }}</small>
+                                {% endif %}
+                                {% if field.errors %}
+                                <div class="btp-form-error">
+                                    {% for error in field.errors %}{{ error }}{% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4 pt-3" style="border-top: 1px solid var(--btp-gray-200);">
+                        <button type="submit" class="btp-btn btp-btn-primary">
+                            <i class="bi bi-check-lg"></i>
+                            {% if editing or form.instance.pk %}Sauvegarder{% else %}Ajouter{% endif %}
+                        </button>
+                        <a href="{% url 'workers:worker_list' %}" class="btp-btn btp-btn-outline">
+                            <i class="bi bi-x-lg"></i>
+                            Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="btp-card">
+            <div class="btp-card-header">
+                <h3 class="btp-card-title">
+                    <i class="bi bi-info-circle"></i>
+                    Aide
+                </h3>
+            </div>
+            <div class="btp-card-body">
+                <div class="mb-3">
+                    <strong class="d-block mb-1">
+                        <i class="bi bi-person text-primary me-1"></i>Nom et prénom
+                    </strong>
+                    <small class="text-muted">Entrez le nom complet de l'ouvrier pour une identification facile.</small>
+                </div>
+                <div class="mb-3">
+                    <strong class="d-block mb-1">
+                        <i class="bi bi-briefcase text-primary me-1"></i>Poste
+                    </strong>
+                    <small class="text-muted">Sélectionnez le métier principal (Maçon, Électricien, Plombier...).</small>
+                </div>
+                <div class="mb-3">
+                    <strong class="d-block mb-1">
+                        <i class="bi bi-currency-euro text-primary me-1"></i>Salaire journalier
+                    </strong>
+                    <small class="text-muted">Montant brut payé par jour de travail. Utile pour les estimations de coût.</small>
+                </div>
+                <div class="mb-3">
+                    <strong class="d-block mb-1">
+                        <i class="bi bi-building text-primary me-1"></i>Chantiers
+                    </strong>
+                    <small class="text-muted">Maintenez Ctrl pour affecter à plusieurs chantiers simultanément.</small>
+                </div>
+                <div>
+                    <strong class="d-block mb-1">
+                        <i class="bi bi-journal-text text-primary me-1"></i>Notes
+                    </strong>
+                    <small class="text-muted">Ajoutez des remarques, certifications, ou compétences particulières.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

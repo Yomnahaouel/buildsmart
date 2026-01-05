@@ -1,0 +1,55 @@
+{% extends 'users/base.html' %}
+{% block title %}Constructeur — Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex">
+    {% include 'users/constructeur/sidebar.html' %}
+
+    <div class="flex-fill ms-3">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="icon-bubble">👷</div>
+            <div>
+                <h2 class="fw-bold mb-0">Bienvenue {{ request.user.username }}</h2>
+                <small class="muted">Espace Constructeur</small>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-card card">
+                <h5>Gestion des ouvriers</h5>
+                <p class="muted">Ajouter, modifier et supprimer vos ouvriers</p>
+                <a href="{% url 'workers:worker_list' %}" class="btn btn-primary mt-2">Gérer les ouvriers</a>
+            </div>
+
+            <div class="dashboard-card card">
+                <h5>Statistiques</h5>
+                <p class="muted">Vue rapide des indicateurs</p>
+                <a href="#" class="btn btn-ghost mt-2">Voir</a>
+            </div>
+
+            <div class="dashboard-card card">
+                <h5>Gestion des présences</h5>
+                <p class="muted">Marquer et consulter les présences</p>
+                <a href="{% url 'attendance_list' %}" class="btn btn-primary mt-2">Gérer les présences</a>
+            </div>
+
+            {% if request.user.role == 'constructor' %}
+            <div class="dashboard-card card">
+                <h5>Chantiers</h5>
+                <p class="muted">Créer et lister vos chantiers</p>
+                <a href="{% url 'projects:chantier_add' %}" class="btn btn-primary mt-2">Créer un chantier</a>
+                <a href="{% url 'projects:chantier_list' %}" class="btn btn-secondary mt-2 ms-2">Mes chantiers</a>
+            </div>
+            {% endif %}
+
+            {% if request.user.role == 'constructor' %}
+            <div class="dashboard-card card">
+
+
+</div>
+
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

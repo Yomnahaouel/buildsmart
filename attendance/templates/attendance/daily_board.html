@@ -1,0 +1,233 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Tableau de présence — {{ today }}{% endblock %}
+
+{% block sidebar %}
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Principal</div>
+    <a href="{% url 'constructeur_dashboard' %}" class="btp-nav-link">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Gestion Chantiers</div>
+    <a href="{% url 'projects:chantier_list' %}" class="btp-nav-link">
+        <i class="bi bi-building"></i>
+        <span>Mes chantiers</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Équipe</div>
+    <a href="{% url 'workers:worker_list' %}" class="btp-nav-link">
+        <i class="bi bi-people"></i>
+        <span>Ouvriers</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Présences</div>
+    <a href="{% url 'attendance_daily_board' %}" class="btp-nav-link active">
+        <i class="bi bi-calendar-check"></i>
+        <span>Tableau du jour</span>
+    </a>
+    <a href="{% url 'attendance_list' %}" class="btp-nav-link">
+        <i class="bi bi-list-check"></i>
+        <span>Historique</span>
+    </a>
+</div>
+{% endblock sidebar %}
+
+{% block breadcrumb %}
+<a href="{% url 'constructeur_dashboard' %}">Dashboard</a>
+<span class="btp-breadcrumb-separator">/</span>
+<span class="btp-breadcrumb-current">Présences du jour</span>
+{% endblock breadcrumb %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="btp-page-header">
+    <div>
+        <h1 class="btp-page-title">Tableau de présence</h1>
+        <p class="btp-page-subtitle">{{ today|date:"l d F Y" }}</p>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+        <span class="btp-badge termine"><i class="bi bi-check-circle-fill me-1"></i> Présent</span>
+        <span class="btp-badge annule"><i class="bi bi-x-circle-fill me-1"></i> Absent</span>
+        <span class="btp-badge planifie"><i class="bi bi-clock me-1"></i> Non marqué</span>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="btp-stat-card">
+            <div class="btp-stat-icon success">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <div class="btp-stat-content">
+                <div class="btp-stat-value" id="count-present">0</div>
+                <div class="btp-stat-label">Présents</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="btp-stat-card">
+            <div class="btp-stat-icon danger">
+                <i class="bi bi-x-circle-fill"></i>
+            </div>
+            <div class="btp-stat-content">
+                <div class="btp-stat-value" id="count-absent">0</div>
+                <div class="btp-stat-label">Absents</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="btp-stat-card">
+            <div class="btp-stat-icon secondary">
+                <i class="bi bi-clock"></i>
+            </div>
+            <div class="btp-stat-content">
+                <div class="btp-stat-value" id="count-pending">{{ rows|length }}</div>
+                <div class="btp-stat-label">Non marqués</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Attendance Table -->
+<div class="btp-card">
+    <div class="btp-card-header">
+        <h3 class="btp-card-title">
+            <i class="bi bi-people"></i>
+            Liste des ouvriers
+        </h3>
+    </div>
+    <div class="btp-card-body p-0">
+        {% if rows %}
+        <div class="btp-table-wrapper">
+            <table class="btp-table" id="attendance-table">
+                <thead>
+                    <tr>
+                        <th>Ouvrier</th>
+                        <th>Poste</th>
+                        <th>Statut</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr data-worker-id="{{ row.worker.pk }}">
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="btp-user-avatar" style="width: 36px; height: 36px; font-size: 0.85rem;">
+                                    {{ row.worker.nom|slice:":1"|upper }}
+                                </div>
+                                <strong>{{ row.worker.nom_complet }}</strong>
+                            </div>
+                        </td>
+                        <td>{{ row.worker.poste }}</td>
+                        <td class="status-cell">
+                            {% if row.status == 'present' %}
+                                <span class="btp-badge termine"><i class="bi bi-check-circle-fill me-1"></i> Présent</span>
+                            {% elif row.status == 'absent' %}
+                                <span class="btp-badge annule"><i class="bi bi-x-circle-fill me-1"></i> Absent</span>
+                            {% else %}
+                                <span class="btp-badge planifie"><i class="bi bi-clock me-1"></i> Non marqué</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="d-flex gap-2 justify-content-end">
+                                <button class="btp-btn btp-btn-sm mark-btn" data-status="present" style="background: var(--btp-success); color: white;">
+                                    <i class="bi bi-check-lg"></i> Présent
+                                </button>
+                                <button class="btp-btn btp-btn-sm mark-btn" data-status="absent" style="background: var(--btp-danger); color: white;">
+                                    <i class="bi bi-x-lg"></i> Absent
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="btp-empty-state">
+            <div class="btp-empty-icon">
+                <i class="bi bi-people"></i>
+            </div>
+            <h4>Aucun ouvrier</h4>
+            <p class="text-muted">Ajoutez des ouvriers pour gérer les présences.</p>
+            <a href="{% url 'workers:add_worker' %}" class="btp-btn btp-btn-primary">
+                <i class="bi bi-person-plus"></i>
+                Ajouter un ouvrier
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    let countPresent = 0, countAbsent = 0, countPending = {{ rows|length }};
+
+    // Initial count from existing statuses
+    document.querySelectorAll('.status-cell').forEach(cell => {
+        if(cell.innerHTML.includes('Présent') && !cell.innerHTML.includes('Non')) countPresent++;
+        else if(cell.innerHTML.includes('Absent')) countAbsent++;
+    });
+    countPending = {{ rows|length }} - countPresent - countAbsent;
+    updateCounters();
+
+    function updateCounters() {
+        document.getElementById('count-present').textContent = countPresent;
+        document.getElementById('count-absent').textContent = countAbsent;
+        document.getElementById('count-pending').textContent = countPending;
+    }
+
+    function csrftoken(){
+        const cookie = document.cookie.split(';').map(c=>c.trim()).find(c=>c.startsWith('csrftoken='));
+        return cookie ? cookie.split('=')[1] : '';
+    }
+
+    document.querySelectorAll('.mark-btn').forEach(function(btn){
+        btn.addEventListener('click', function(e){
+            const tr = e.target.closest('tr');
+            const workerId = tr.dataset.workerId;
+            const status = e.target.closest('button').dataset.status;
+            const cell = tr.querySelector('.status-cell');
+            const prevStatus = cell.innerHTML.includes('Présent') && !cell.innerHTML.includes('Non') ? 'present' 
+                             : cell.innerHTML.includes('Absent') ? 'absent' : 'pending';
+
+            fetch(window.location.pathname, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrftoken(),
+                },
+                body: new URLSearchParams({worker_id: workerId, status: status})
+            }).then(r=>r.json()).then(data=>{
+                // Update counters
+                if(prevStatus === 'present') countPresent--;
+                else if(prevStatus === 'absent') countAbsent--;
+                else countPending--;
+
+                if(data.status === 'present'){
+                    cell.innerHTML = '<span class="btp-badge termine"><i class="bi bi-check-circle-fill me-1"></i> Présent</span>';
+                    countPresent++;
+                } else if(data.status === 'absent'){
+                    cell.innerHTML = '<span class="btp-badge annule"><i class="bi bi-x-circle-fill me-1"></i> Absent</span>';
+                    countAbsent++;
+                }
+                updateCounters();
+            }).catch(err=>{
+                console.error(err);
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

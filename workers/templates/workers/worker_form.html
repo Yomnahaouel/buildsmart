@@ -1,0 +1,59 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Ajouter un ouvrier — BuildSmart{% endblock %}
+
+{% block sidebar %}
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Équipe</div>
+    <a href="{% url 'workers:worker_list' %}" class="btp-nav-link">
+        <i class="bi bi-people"></i>
+        <span>Ouvriers</span>
+    </a>
+</div>
+{% endblock sidebar %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="btp-card">
+            <div class="btp-card-header">
+                <h3 class="btp-card-title">
+                    <i class="bi bi-person-plus"></i>
+                    Ajouter un ouvrier
+                </h3>
+            </div>
+            <div class="btp-card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                    <div class="btp-form-group mb-3">
+                        <label class="btp-form-label" for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                            {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                        </label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <div class="btp-form-error">
+                            {% for error in field.errors %}{{ error }}{% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btp-btn btp-btn-primary">
+                            <i class="bi bi-check-lg"></i>
+                            Enregistrer
+                        </button>
+                        <a href="{% url 'workers:worker_list' %}" class="btp-btn btp-btn-outline">
+                            Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

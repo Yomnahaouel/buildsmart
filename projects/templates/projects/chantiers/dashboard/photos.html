@@ -1,0 +1,192 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Photos - {{ chantier.nom }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- En-tête -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-2">
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'dashboard' %}" class="text-decoration-none" style="color: var(--btp-primary);">
+                            <i class="fas fa-home"></i> Accueil
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'projects:chantier_dashboard' chantier.pk %}" class="text-decoration-none" style="color: var(--btp-primary);">
+                            {{ chantier.nom }}
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active">Photos</li>
+                </ol>
+            </nav>
+            <h1 class="h2 mb-1" style="color: var(--btp-secondary);">
+                <i class="fas fa-camera me-2" style="color: var(--btp-primary);"></i>
+                Galerie photos
+            </h1>
+            <p class="text-muted mb-0">{{ chantier.nom }}</p>
+        </div>
+    </div>
+
+    <!-- Navigation par onglets -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-2">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'projects:chantier_dashboard' chantier.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-tachometer-alt me-1"></i> Tableau de bord
+                        </a>
+                        <a href="{% url 'projects:chantier_workers' chantier.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-users me-1"></i> Ouvriers
+                        </a>
+                        <a href="{% url 'projects:chantier_attendance' chantier.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-clipboard-check me-1"></i> Présence
+                        </a>
+                        <a href="{% url 'projects:chantier_photos' chantier.pk %}" class="btn btn-primary">
+                            <i class="fas fa-camera me-1"></i> Photos
+                        </a>
+                        <a href="{% url 'projects:chantier_finances' chantier.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-euro-sign me-1"></i> Finances
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Formulaire d'upload -->
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0" style="color: var(--btp-secondary);">
+                        <i class="fas fa-upload me-2" style="color: var(--btp-primary);"></i>
+                        Ajouter une photo
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="id_image" class="form-label">Photo *</label>
+                            {{ form.image }}
+                            {% if form.image.errors %}
+                            <div class="text-danger small">{{ form.image.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="id_titre" class="form-label">Titre</label>
+                            {{ form.titre }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="id_description" class="form-label">Description</label>
+                            {{ form.description }}
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-upload me-2"></i> Uploader
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Conseils -->
+            <div class="card border-0 shadow-sm mt-4" style="background: linear-gradient(135deg, var(--btp-primary), #f59e0b);">
+                <div class="card-body text-white">
+                    <h6><i class="fas fa-lightbulb me-2"></i> Conseils</h6>
+                    <ul class="small mb-0">
+                        <li>Prenez des photos à différentes étapes</li>
+                        <li>Ajoutez des titres descriptifs</li>
+                        <li>Le client peut voir toutes les photos</li>
+                        <li>Formats acceptés: JPG, PNG, GIF</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Galerie photos -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0" style="color: var(--btp-secondary);">
+                        <i class="fas fa-images me-2" style="color: var(--btp-primary);"></i>
+                        Galerie ({{ photos.paginator.count }} photos)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if photos %}
+                    <div class="row g-3">
+                        {% for photo in photos %}
+                        <div class="col-md-4 col-sm-6">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <a href="{{ photo.image.url }}" target="_blank">
+                                    <img src="{{ photo.image.url }}" alt="{{ photo.titre }}" 
+                                         class="card-img-top" style="height: 150px; object-fit: cover;">
+                                </a>
+                                <div class="card-body p-2">
+                                    <p class="small mb-1 fw-bold">{{ photo.titre|default:"Sans titre" }}</p>
+                                    <p class="small text-muted mb-2">{{ photo.date_prise|date:"d/m/Y" }}</p>
+                                    <form method="post" action="{% url 'projects:chantier_photo_delete' chantier.pk photo.pk %}" 
+                                          onsubmit="return confirm('Supprimer cette photo ?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if photos.has_other_pages %}
+                    <nav class="mt-4">
+                        <ul class="pagination justify-content-center mb-0">
+                            {% if photos.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ photos.previous_page_number }}">&laquo;</a>
+                            </li>
+                            {% endif %}
+                            
+                            {% for num in photos.paginator.page_range %}
+                            <li class="page-item {% if photos.number == num %}active{% endif %}">
+                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            </li>
+                            {% endfor %}
+                            
+                            {% if photos.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ photos.next_page_number }}">&raquo;</a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-camera fa-4x text-muted mb-3"></i>
+                        <h5 class="text-muted">Aucune photo pour ce chantier</h5>
+                        <p class="text-muted">Commencez par uploader votre première photo.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --btp-primary: #D97706;
+        --btp-secondary: #1E3A5F;
+    }
+</style>
+{% endblock %}

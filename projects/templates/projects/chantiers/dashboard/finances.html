@@ -1,0 +1,322 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Finances - {{ chantier.nom }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- En-tête -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-2">
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'dashboard' %}" class="text-decoration-none" style="color: var(--btp-primary);">
+                            <i class="fas fa-home"></i> Accueil
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'projects:chantier_dashboard' chantier.pk %}" class="text-decoration-none" style="color: var(--btp-primary);">
+                            {{ chantier.nom }}
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active">Finances</li>
+                </ol>
+            </nav>
+            <h1 class="h2 mb-1" style="color: var(--btp-secondary);">
+                <i class="fas fa-euro-sign me-2" style="color: var(--btp-primary);"></i>
+                Suivi financier
+            </h1>
+            <p class="text-muted mb-0">{{ chantier.nom }} - {{ debut_mois|date:"F Y" }}</p>
+        </div>
+    </div>
+
+    <!-- Navigation par onglets -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-2">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'projects:chantier_dashboard' chantier.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-tachometer-alt me-1"></i> Tableau de bord
+                        </a>
+                        {% if is_constructeur %}
+                        <a href="{% url 'projects:chantier_workers' chantier.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-users me-1"></i> Ouvriers
+                        </a>
+                        <a href="{% url 'projects:chantier_attendance' chantier.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-clipboard-check me-1"></i> Présence
+                        </a>
+                        <a href="{% url 'projects:chantier_photos' chantier.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-camera me-1"></i> Photos
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'projects:chantier_finances' chantier.pk %}" class="btn btn-primary">
+                            <i class="fas fa-euro-sign me-1"></i> Finances
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cartes récapitulatives -->
+    <div class="row mb-4">
+        <!-- Budget prévu -->
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Budget prévu</p>
+                            <h3 class="mb-0" style="color: var(--btp-secondary);">{{ chantier.budget_prevu|floatformat:0 }} €</h3>
+                        </div>
+                        <div class="rounded-circle p-3" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                            <i class="fas fa-piggy-bank fa-2x text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Coût actuel -->
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Coût actuel (hors salaires)</p>
+                            <h3 class="mb-0" style="color: var(--btp-secondary);">{{ chantier.cout_actuel|floatformat:0 }} €</h3>
+                        </div>
+                        <div class="rounded-circle p-3" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                            <i class="fas fa-receipt fa-2x text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Salaires du mois -->
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Salaires du mois</p>
+                            <h3 class="mb-0" style="color: var(--btp-secondary);">{{ total_salaires|floatformat:2 }} €</h3>
+                        </div>
+                        <div class="rounded-circle p-3" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+                            <i class="fas fa-users fa-2x text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Budget restant -->
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Budget restant</p>
+                            <h3 class="mb-0 {% if budget_restant < 0 %}text-danger{% else %}text-success{% endif %}">
+                                {{ budget_restant|floatformat:0 }} €
+                            </h3>
+                        </div>
+                        <div class="rounded-circle p-3" 
+                             style="background: linear-gradient(135deg, {% if budget_restant < 0 %}#ef4444, #dc2626{% else %}#10b981, #059669{% endif %});">
+                            <i class="fas fa-{% if budget_restant < 0 %}exclamation-triangle{% else %}check-circle{% endif %} fa-2x text-white"></i>
+                        </div>
+                    </div>
+                    {% if budget_restant < 0 %}
+                    <p class="text-danger small mt-2 mb-0">
+                        <i class="fas fa-exclamation-triangle"></i> Dépassement de budget !
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Détail des salaires par ouvrier -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0" style="color: var(--btp-secondary);">
+                        <i class="fas fa-calculator me-2" style="color: var(--btp-primary);"></i>
+                        Détail des salaires - {{ debut_mois|date:"F Y" }}
+                    </h5>
+                    <span class="badge bg-primary">{{ ouvriers_salaires|length }} ouvriers</span>
+                </div>
+                <div class="card-body">
+                    {% if ouvriers_salaires %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Ouvrier</th>
+                                    <th>Poste</th>
+                                    <th class="text-center">Salaire/jour</th>
+                                    <th class="text-center text-success">Présent</th>
+                                    <th class="text-center text-danger">Absent</th>
+                                    <th class="text-center text-warning">Retard</th>
+                                    <th class="text-center text-info">½ journée</th>
+                                    <th class="text-end">Salaire du mois</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for data in ouvriers_salaires %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="rounded-circle p-2 me-2" style="background: var(--btp-primary-light);">
+                                                <i class="fas fa-user" style="color: var(--btp-primary);"></i>
+                                            </div>
+                                            <strong>{{ data.ouvrier.nom_complet }}</strong>
+                                        </div>
+                                    </td>
+                                    <td>{{ data.ouvrier.get_poste_display|default:data.ouvrier.poste }}</td>
+                                    <td class="text-center">{{ data.ouvrier.salaire_journalier|floatformat:2|default:"--" }} €</td>
+                                    <td class="text-center">
+                                        <span class="badge bg-success">{{ data.jours_presents }}</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-danger">{{ data.jours_absents }}</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-warning text-dark">{{ data.jours_retard }}</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-info">{{ data.demi_journees }}</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <strong style="color: var(--btp-primary);">{{ data.salaire_mois|floatformat:2 }} €</strong>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <th colspan="7" class="text-end">Total des salaires</th>
+                                    <th class="text-end" style="color: var(--btp-primary); font-size: 1.2em;">
+                                        {{ total_salaires|floatformat:2 }} €
+                                    </th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-calculator fa-4x text-muted mb-3"></i>
+                        <h5 class="text-muted">Aucun ouvrier affecté</h5>
+                        <p class="text-muted">Affectez des ouvriers au chantier pour voir le suivi financier.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphique de répartition (placeholder) -->
+    <div class="row mt-4">
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0" style="color: var(--btp-secondary);">
+                        <i class="fas fa-chart-pie me-2" style="color: var(--btp-primary);"></i>
+                        Répartition des coûts
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Barre de progression pour visualiser les coûts -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Coûts matériaux/services</span>
+                            <span>{{ chantier.cout_actuel|floatformat:0 }} €</span>
+                        </div>
+                        <div class="progress" style="height: 25px;">
+                            {% widthratio chantier.cout_actuel chantier.budget_prevu 100 as cout_pct %}
+                            <div class="progress-bar" role="progressbar" 
+                                 style="width: {{ cout_pct }}%; background: var(--btp-primary);" 
+                                 aria-valuenow="{{ cout_pct }}" aria-valuemin="0" aria-valuemax="100">
+                                {{ cout_pct }}%
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Salaires main d'œuvre</span>
+                            <span>{{ total_salaires|floatformat:0 }} €</span>
+                        </div>
+                        <div class="progress" style="height: 25px;">
+                            {% widthratio total_salaires chantier.budget_prevu 100 as sal_pct %}
+                            <div class="progress-bar" role="progressbar" 
+                                 style="width: {{ sal_pct }}%; background: #8b5cf6;" 
+                                 aria-valuenow="{{ sal_pct }}" aria-valuemin="0" aria-valuemax="100">
+                                {{ sal_pct }}%
+                            </div>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <strong>Budget utilisé</strong>
+                        <strong style="color: {% if budget_restant < 0 %}#ef4444{% else %}var(--btp-primary){% endif %};">
+                            {% with total_used=chantier.cout_actuel|add:total_salaires %}
+                            {{ total_used|floatformat:0 }} € / {{ chantier.budget_prevu|floatformat:0 }} €
+                            {% endwith %}
+                        </strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, var(--btp-secondary), #2d5a8f);">
+                <div class="card-body text-white">
+                    <h5><i class="fas fa-lightbulb me-2"></i> Analyse financière</h5>
+                    <hr class="border-light">
+                    
+                    {% if budget_restant < 0 %}
+                    <div class="alert alert-danger mb-3">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Attention !</strong> Le budget est dépassé de {{ budget_restant|floatformat:0|slice:"1:" }} €.
+                    </div>
+                    {% elif budget_restant < chantier.budget_prevu|floatformat:0|add:"0.2" %}
+                    <div class="alert alert-warning mb-3">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        Budget bientôt épuisé. Surveillez les dépenses.
+                    </div>
+                    {% else %}
+                    <div class="alert alert-success mb-3">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Budget sous contrôle.
+                    </div>
+                    {% endif %}
+                    
+                    <ul class="mb-0">
+                        <li class="mb-2">
+                            <strong>{{ ouvriers_salaires|length }}</strong> ouvriers sur ce chantier
+                        </li>
+                        <li class="mb-2">
+                            Période: {{ debut_mois|date:"d/m/Y" }} - {{ today|date:"d/m/Y" }}
+                        </li>
+                        <li>
+                            Progression: <strong>{{ chantier.progression }}%</strong>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --btp-primary: #D97706;
+        --btp-primary-light: rgba(217, 119, 6, 0.1);
+        --btp-secondary: #1E3A5F;
+    }
+</style>
+{% endblock %}

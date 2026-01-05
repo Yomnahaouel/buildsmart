@@ -1,0 +1,196 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Ouvriers - {{ chantier.nom }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- En-tête -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-2">
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'dashboard' %}" class="text-decoration-none" style="color: var(--btp-primary);">
+                            <i class="fas fa-home"></i> Accueil
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'projects:chantier_dashboard' chantier.pk %}" class="text-decoration-none" style="color: var(--btp-primary);">
+                            {{ chantier.nom }}
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active">Ouvriers</li>
+                </ol>
+            </nav>
+            <h1 class="h2 mb-1" style="color: var(--btp-secondary);">
+                <i class="fas fa-users me-2" style="color: var(--btp-primary);"></i>
+                Gestion des ouvriers
+            </h1>
+            <p class="text-muted mb-0">{{ chantier.nom }}</p>
+        </div>
+    </div>
+
+    <!-- Navigation par onglets -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-2">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'projects:chantier_dashboard' chantier.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-tachometer-alt me-1"></i> Tableau de bord
+                        </a>
+                        <a href="{% url 'projects:chantier_workers' chantier.pk %}" class="btn btn-primary">
+                            <i class="fas fa-users me-1"></i> Ouvriers
+                        </a>
+                        <a href="{% url 'projects:chantier_attendance' chantier.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-clipboard-check me-1"></i> Présence
+                        </a>
+                        <a href="{% url 'projects:chantier_photos' chantier.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-camera me-1"></i> Photos
+                        </a>
+                        <a href="{% url 'projects:chantier_finances' chantier.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-euro-sign me-1"></i> Finances
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Ouvriers affectés -->
+        <div class="col-lg-7 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0" style="color: var(--btp-secondary);">
+                        <i class="fas fa-hard-hat me-2" style="color: var(--btp-primary);"></i>
+                        Ouvriers sur ce chantier ({{ ouvriers_chantier.count }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if ouvriers_chantier %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Poste</th>
+                                    <th>Salaire/jour</th>
+                                    <th>Téléphone</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ouvrier in ouvriers_chantier %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="rounded-circle p-2 me-2" style="background: var(--btp-primary-light);">
+                                                <i class="fas fa-user" style="color: var(--btp-primary);"></i>
+                                            </div>
+                                            <div>
+                                                <strong>{{ ouvrier.nom_complet }}</strong>
+                                                {% if not ouvrier.actif %}
+                                                <span class="badge bg-secondary ms-1">Inactif</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ ouvrier.get_poste_display|default:ouvrier.poste }}</td>
+                                    <td>{{ ouvrier.salaire_journalier|floatformat:2|default:"--" }} €</td>
+                                    <td>{{ ouvrier.telephone|default:"--" }}</td>
+                                    <td>
+                                        <form method="post" class="d-inline">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="remove">
+                                            <input type="hidden" name="worker_id" value="{{ ouvrier.id }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                                    title="Retirer du chantier"
+                                                    onclick="return confirm('Retirer {{ ouvrier.nom_complet }} de ce chantier ?');">
+                                                <i class="fas fa-user-minus"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                        <h5 class="text-muted">Aucun ouvrier affecté</h5>
+                        <p class="text-muted">Sélectionnez des ouvriers dans la liste ci-contre.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Ouvriers disponibles -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0" style="color: var(--btp-secondary);">
+                        <i class="fas fa-user-plus me-2" style="color: var(--btp-primary);"></i>
+                        Ouvriers disponibles ({{ ouvriers_disponibles.count }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if ouvriers_disponibles %}
+                    <div class="list-group list-group-flush">
+                        {% for ouvrier in ouvriers_disponibles %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <div>
+                                <strong>{{ ouvrier.nom_complet }}</strong>
+                                <br>
+                                <small class="text-muted">{{ ouvrier.get_poste_display|default:ouvrier.poste }}</small>
+                            </div>
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="add">
+                                <input type="hidden" name="worker_id" value="{{ ouvrier.id }}">
+                                <button type="submit" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-plus"></i> Affecter
+                                </button>
+                            </form>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                        <p class="text-muted mb-0">Tous vos ouvriers sont déjà affectés à ce chantier.</p>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-white border-0">
+                    <a href="{% url 'workers:add_worker' %}" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-user-plus me-2"></i> Créer un nouvel ouvrier
+                    </a>
+                </div>
+            </div>
+
+            <!-- Info box -->
+            <div class="card border-0 shadow-sm mt-4" style="background: linear-gradient(135deg, #10b981, #059669);">
+                <div class="card-body text-white">
+                    <h6><i class="fas fa-lightbulb me-2"></i> Astuce</h6>
+                    <p class="small mb-0">
+                        Un même ouvrier peut être affecté à plusieurs chantiers. 
+                        Ses présences sont enregistrées séparément pour chaque chantier.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --btp-primary: #D97706;
+        --btp-primary-light: rgba(217, 119, 6, 0.1);
+        --btp-secondary: #1E3A5F;
+    }
+</style>
+{% endblock %}

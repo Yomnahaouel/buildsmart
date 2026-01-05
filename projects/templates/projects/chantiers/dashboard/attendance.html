@@ -1,0 +1,236 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Présence - {{ chantier.nom }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- En-tête -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-2">
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'dashboard' %}" class="text-decoration-none" style="color: var(--btp-primary);">
+                            <i class="fas fa-home"></i> Accueil
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'projects:chantier_dashboard' chantier.pk %}" class="text-decoration-none" style="color: var(--btp-primary);">
+                            {{ chantier.nom }}
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active">Présence</li>
+                </ol>
+            </nav>
+            <h1 class="h2 mb-1" style="color: var(--btp-secondary);">
+                <i class="fas fa-clipboard-check me-2" style="color: var(--btp-primary);"></i>
+                Gestion des présences
+            </h1>
+            <p class="text-muted mb-0">{{ chantier.nom }}</p>
+        </div>
+    </div>
+
+    <!-- Navigation par onglets -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-2">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'projects:chantier_dashboard' chantier.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-tachometer-alt me-1"></i> Tableau de bord
+                        </a>
+                        <a href="{% url 'projects:chantier_workers' chantier.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-users me-1"></i> Ouvriers
+                        </a>
+                        <a href="{% url 'projects:chantier_attendance' chantier.pk %}" class="btn btn-primary">
+                            <i class="fas fa-clipboard-check me-1"></i> Présence
+                        </a>
+                        <a href="{% url 'projects:chantier_photos' chantier.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-camera me-1"></i> Photos
+                        </a>
+                        <a href="{% url 'projects:chantier_finances' chantier.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-euro-sign me-1"></i> Finances
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Sélection de date et statistiques -->
+        <div class="col-lg-4 mb-4">
+            <!-- Sélecteur de date -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0" style="color: var(--btp-secondary);">
+                        <i class="fas fa-calendar-alt me-2" style="color: var(--btp-primary);"></i>
+                        Date de pointage
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="d-flex gap-2">
+                        <input type="date" name="date" value="{{ selected_date|date:'Y-m-d' }}" 
+                               class="form-control" max="{{ today|date:'Y-m-d' }}">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </form>
+                    <p class="text-muted small mt-2 mb-0">
+                        <i class="fas fa-info-circle"></i> 
+                        Sélectionnez une date pour voir/modifier les présences
+                    </p>
+                </div>
+            </div>
+
+            <!-- Statistiques du mois -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0" style="color: var(--btp-secondary);">
+                        <i class="fas fa-chart-pie me-2" style="color: var(--btp-primary);"></i>
+                        Statistiques du mois
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-success">
+                            <i class="fas fa-check-circle me-2"></i> Présents
+                        </span>
+                        <span class="badge bg-success">{{ stats_mois.present|default:0 }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-danger">
+                            <i class="fas fa-times-circle me-2"></i> Absents
+                        </span>
+                        <span class="badge bg-danger">{{ stats_mois.absent|default:0 }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-warning">
+                            <i class="fas fa-clock me-2"></i> En retard
+                        </span>
+                        <span class="badge bg-warning text-dark">{{ stats_mois.retard|default:0 }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-info">
+                            <i class="fas fa-adjust me-2"></i> Demi-journée
+                        </span>
+                        <span class="badge bg-info">{{ stats_mois.demi_journee|default:0 }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Légende -->
+            <div class="card border-0 shadow-sm mt-4" style="background: linear-gradient(135deg, var(--btp-secondary), #2d5a8f);">
+                <div class="card-body text-white">
+                    <h6><i class="fas fa-info-circle me-2"></i> Légende</h6>
+                    <ul class="small mb-0">
+                        <li><strong>Présent:</strong> Journée complète payée</li>
+                        <li><strong>Absent:</strong> Non payé</li>
+                        <li><strong>En retard:</strong> -10% du salaire</li>
+                        <li><strong>Demi-journée:</strong> 50% du salaire</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulaire de pointage -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0" style="color: var(--btp-secondary);">
+                        <i class="fas fa-user-check me-2" style="color: var(--btp-primary);"></i>
+                        Pointage du {{ selected_date|date:"d/m/Y" }}
+                    </h5>
+                    <span class="badge bg-primary">{{ ouvriers_data|length }} ouvriers</span>
+                </div>
+                <div class="card-body">
+                    {% if ouvriers_data %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Ouvrier</th>
+                                        <th>Poste</th>
+                                        <th>Statut</th>
+                                        <th>Heure arrivée</th>
+                                        <th>Heure départ</th>
+                                        <th>Motif</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for data in ouvriers_data %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ data.ouvrier.nom_complet }}</strong>
+                                        </td>
+                                        <td>
+                                            <span class="text-muted">{{ data.ouvrier.get_poste_display|default:data.ouvrier.poste }}</span>
+                                        </td>
+                                        <td>
+                                            <select name="status_{{ data.ouvrier.id }}" class="form-select form-select-sm" required>
+                                                <option value="">-- Choisir --</option>
+                                                {% for value, label in status_choices %}
+                                                <option value="{{ value }}" 
+                                                    {% if data.status == value %}selected{% endif %}>
+                                                    {{ label }}
+                                                </option>
+                                                {% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <input type="time" name="arrivee_{{ data.ouvrier.id }}" 
+                                                   class="form-control form-control-sm"
+                                                   value="{% if data.attendance and data.attendance.heure_arrivee %}{{ data.attendance.heure_arrivee|time:'H:i' }}{% endif %}">
+                                        </td>
+                                        <td>
+                                            <input type="time" name="depart_{{ data.ouvrier.id }}" 
+                                                   class="form-control form-control-sm"
+                                                   value="{% if data.attendance and data.attendance.heure_depart %}{{ data.attendance.heure_depart|time:'H:i' }}{% endif %}">
+                                        </td>
+                                        <td>
+                                            <input type="text" name="motif_{{ data.ouvrier.id }}" 
+                                                   class="form-control form-control-sm" placeholder="Motif..."
+                                                   value="{{ data.attendance.motif|default:'' }}">
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <p class="text-muted small mb-0">
+                                <i class="fas fa-info-circle"></i> 
+                                Les présences sont enregistrées automatiquement
+                            </p>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save me-2"></i> Enregistrer les présences
+                            </button>
+                        </div>
+                    </form>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                        <h5 class="text-muted">Aucun ouvrier affecté à ce chantier</h5>
+                        <p class="text-muted">Affectez des ouvriers pour pouvoir enregistrer leurs présences.</p>
+                        <a href="{% url 'projects:chantier_workers' chantier.pk %}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i> Affecter des ouvriers
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --btp-primary: #D97706;
+        --btp-secondary: #1E3A5F;
+    }
+</style>
+{% endblock %}

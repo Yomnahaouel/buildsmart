@@ -1,0 +1,561 @@
+{% extends 'homepage/base_public.html' %}
+{% load static %}
+
+{% block title %}Demander un devis gratuit - BuildSmart{% endblock %}
+
+{% block extra_css %}
+<style>
+    .devis-form-section {
+        padding-top: 100px;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    }
+    
+    .form-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+    
+    .form-header {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        color: white;
+        padding: 2rem;
+    }
+    
+    .step-indicator {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+    
+    .step {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        position: relative;
+    }
+    
+    .step.active {
+        background: white;
+        color: #2563eb;
+    }
+    
+    .step.completed {
+        background: #10b981;
+    }
+    
+    .step-line {
+        width: 60px;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.3);
+        align-self: center;
+    }
+    
+    .form-section {
+        padding: 2rem;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .form-section:last-child {
+        border-bottom: none;
+    }
+    
+    .form-section-title {
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .form-section-title i {
+        color: #2563eb;
+    }
+    
+    .service-checkbox {
+        display: none;
+    }
+    
+    .service-label {
+        display: block;
+        padding: 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+    
+    .service-label:hover {
+        border-color: #2563eb;
+        background: #f8fafc;
+    }
+    
+    .service-checkbox:checked + .service-label {
+        border-color: #2563eb;
+        background: #eff6ff;
+    }
+    
+    .service-icon {
+        font-size: 2rem;
+        color: #2563eb;
+        margin-bottom: 0.5rem;
+    }
+    
+    .estimation-box {
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        border: 2px solid #0ea5e9;
+        border-radius: 16px;
+        padding: 2rem;
+        text-align: center;
+    }
+    
+    .estimation-price {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #0369a1;
+    }
+    
+    .finition-radio {
+        display: none;
+    }
+    
+    .finition-label {
+        display: block;
+        padding: 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .finition-label:hover {
+        border-color: #2563eb;
+    }
+    
+    .finition-radio:checked + .finition-label {
+        border-color: #2563eb;
+        background: #eff6ff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="devis-form-section">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <form method="post" id="devisForm">
+                    {% csrf_token %}
+                    
+                    <div class="form-card">
+                        <!-- Header -->
+                        <div class="form-header">
+                            <h2 class="text-center mb-2">
+                                <i class="bi bi-calculator me-2"></i>
+                                Estimation gratuite de votre projet
+                            </h2>
+                            <p class="text-center opacity-75 mb-0">
+                                Obtenez une estimation instantanée grâce à notre intelligence artificielle
+                            </p>
+                            
+                            <div class="step-indicator">
+                                <div class="step active" data-step="1">1</div>
+                                <div class="step-line"></div>
+                                <div class="step" data-step="2">2</div>
+                                <div class="step-line"></div>
+                                <div class="step" data-step="3">3</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Section 1: Informations personnelles -->
+                        <div class="form-section" id="step1">
+                            <h4 class="form-section-title">
+                                <i class="bi bi-person-circle"></i> Vos informations
+                            </h4>
+                            
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Prénom <span class="text-danger">*</span></label>
+                                    {{ form.prenom }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Nom <span class="text-danger">*</span></label>
+                                    {{ form.nom }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Email <span class="text-danger">*</span></label>
+                                    {{ form.email }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Téléphone <span class="text-danger">*</span></label>
+                                    {{ form.telephone }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Section 2: Localisation du projet -->
+                        <div class="form-section" id="step2">
+                            <h4 class="form-section-title">
+                                <i class="bi bi-geo-alt"></i> Localisation du projet
+                            </h4>
+                            
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Gouvernorat <span class="text-danger">*</span></label>
+                                    <select name="gouvernorat" id="gouvernorat" class="form-select" required>
+                                        <option value="">Sélectionnez un gouvernorat</option>
+                                        <optgroup label="Grand Tunis">
+                                            <option value="tunis">Tunis</option>
+                                            <option value="ariana">Ariana</option>
+                                            <option value="ben_arous">Ben Arous</option>
+                                            <option value="manouba">Manouba</option>
+                                        </optgroup>
+                                        <optgroup label="Nord-Est">
+                                            <option value="nabeul">Nabeul</option>
+                                            <option value="zaghouan">Zaghouan</option>
+                                            <option value="bizerte">Bizerte</option>
+                                        </optgroup>
+                                        <optgroup label="Nord-Ouest">
+                                            <option value="beja">Béja</option>
+                                            <option value="jendouba">Jendouba</option>
+                                            <option value="kef">Le Kef</option>
+                                            <option value="siliana">Siliana</option>
+                                        </optgroup>
+                                        <optgroup label="Centre-Est (Sahel)">
+                                            <option value="sousse">Sousse</option>
+                                            <option value="monastir">Monastir</option>
+                                            <option value="mahdia">Mahdia</option>
+                                            <option value="sfax">Sfax</option>
+                                        </optgroup>
+                                        <optgroup label="Centre-Ouest">
+                                            <option value="kairouan">Kairouan</option>
+                                            <option value="kasserine">Kasserine</option>
+                                            <option value="sidi_bouzid">Sidi Bouzid</option>
+                                        </optgroup>
+                                        <optgroup label="Sud-Ouest">
+                                            <option value="gafsa">Gafsa</option>
+                                            <option value="tozeur">Tozeur</option>
+                                            <option value="kebili">Kébili</option>
+                                        </optgroup>
+                                        <optgroup label="Sud-Est">
+                                            <option value="gabes">Gabès</option>
+                                            <option value="medenine">Médenine</option>
+                                            <option value="tataouine">Tataouine</option>
+                                        </optgroup>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Ville <span class="text-danger">*</span></label>
+                                    {{ form.ville }}
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Adresse <span class="text-danger">*</span></label>
+                                    {{ form.adresse }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Code postal</label>
+                                    {{ form.code_postal }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Section 3: Détails du projet -->
+                        <div class="form-section" id="step3">
+                            <h4 class="form-section-title">
+                                <i class="bi bi-building"></i> Détails du projet
+                            </h4>
+                            
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Type de projet <span class="text-danger">*</span></label>
+                                    <select name="type_projet" id="type_projet" class="form-select" required>
+                                        <option value="">Sélectionnez un type de projet</option>
+                                        <option value="construction_neuve">Construction neuve</option>
+                                        <option value="villa">Villa</option>
+                                        <option value="appartement">Appartement</option>
+                                        <option value="renovation">Rénovation</option>
+                                        <option value="extension">Extension</option>
+                                        <option value="commercial">Local commercial</option>
+                                        <option value="industriel">Bâtiment industriel</option>
+                                        <option value="gros_oeuvre">Gros œuvre</option>
+                                        <option value="second_oeuvre">Second œuvre</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Surface (m²) <span class="text-danger">*</span></label>
+                                    {{ form.surface }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Nombre de pièces</label>
+                                    {{ form.nombre_pieces }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Nombre d'étages</label>
+                                    {{ form.nombre_etages }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Budget max (TND)</label>
+                                    {{ form.budget_max }}
+                                </div>
+                            </div>
+                            
+                            <!-- Niveau de finition -->
+                            <div class="mt-4">
+                                <label class="form-label fw-bold">Niveau de finition souhaité</label>
+                                <div class="row g-3">
+                                    <div class="col-6 col-md-3">
+                                        <input type="radio" name="niveau_finition" value="economique" 
+                                               id="finition_eco" class="finition-radio">
+                                        <label for="finition_eco" class="finition-label text-center">
+                                            <i class="bi bi-piggy-bank d-block fs-3 text-success mb-2"></i>
+                                            <strong>Économique</strong>
+                                            <small class="d-block text-muted">-30%</small>
+                                        </label>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <input type="radio" name="niveau_finition" value="standard" 
+                                               id="finition_std" class="finition-radio" checked>
+                                        <label for="finition_std" class="finition-label text-center">
+                                            <i class="bi bi-house d-block fs-3 text-primary mb-2"></i>
+                                            <strong>Standard</strong>
+                                            <small class="d-block text-muted">Prix de base</small>
+                                        </label>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <input type="radio" name="niveau_finition" value="premium" 
+                                               id="finition_premium" class="finition-radio">
+                                        <label for="finition_premium" class="finition-label text-center">
+                                            <i class="bi bi-gem d-block fs-3 text-info mb-2"></i>
+                                            <strong>Premium</strong>
+                                            <small class="d-block text-muted">+40%</small>
+                                        </label>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <input type="radio" name="niveau_finition" value="luxe" 
+                                               id="finition_luxe" class="finition-radio">
+                                        <label for="finition_luxe" class="finition-label text-center">
+                                            <i class="bi bi-trophy d-block fs-3 text-warning mb-2"></i>
+                                            <strong>Luxe</strong>
+                                            <small class="d-block text-muted">+100%</small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Section 4: Services -->
+                        <div class="form-section">
+                            <h4 class="form-section-title">
+                                <i class="bi bi-tools"></i> Services souhaités
+                            </h4>
+                            
+                            <div class="row g-3">
+                                {% for service in services %}
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="checkbox" name="services_demandes" 
+                                           value="{{ service.pk }}" 
+                                           id="service_{{ service.pk }}" 
+                                           class="service-checkbox">
+                                    <label for="service_{{ service.pk }}" class="service-label">
+                                        <i class="{{ service.icone }} service-icon d-block"></i>
+                                        <strong>{{ service.nom }}</strong>
+                                    </label>
+                                </div>
+                                {% empty %}
+                                <!-- Services par défaut -->
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="checkbox" id="service_gros" class="service-checkbox">
+                                    <label for="service_gros" class="service-label">
+                                        <i class="bi bi-bricks service-icon d-block"></i>
+                                        <strong>Gros œuvre</strong>
+                                    </label>
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="checkbox" id="service_elec" class="service-checkbox">
+                                    <label for="service_elec" class="service-label">
+                                        <i class="bi bi-lightning service-icon d-block"></i>
+                                        <strong>Électricité</strong>
+                                    </label>
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="checkbox" id="service_plomb" class="service-checkbox">
+                                    <label for="service_plomb" class="service-label">
+                                        <i class="bi bi-droplet service-icon d-block"></i>
+                                        <strong>Plomberie</strong>
+                                    </label>
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="checkbox" id="service_isol" class="service-checkbox">
+                                    <label for="service_isol" class="service-label">
+                                        <i class="bi bi-snow service-icon d-block"></i>
+                                        <strong>Isolation</strong>
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <!-- Section 5: Description -->
+                        <div class="form-section">
+                            <h4 class="form-section-title">
+                                <i class="bi bi-chat-text"></i> Description du projet
+                            </h4>
+                            
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Date de début souhaitée</label>
+                                    {{ form.date_debut_souhaitee }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Délai souhaité (mois)</label>
+                                    {{ form.delai_souhaite }}
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Description détaillée</label>
+                                    {{ form.description_projet }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Estimation en temps réel -->
+                        <div class="form-section bg-light">
+                            <div class="estimation-box" id="estimationBox">
+                                <div class="row align-items-center">
+                                    <div class="col-md-6">
+                                        <i class="bi bi-robot text-primary" style="font-size: 3rem;"></i>
+                                        <h4 class="fw-bold mt-2 mb-1">Estimation IA</h4>
+                                        <p class="text-muted mb-0">Basée sur les données du marché</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div id="estimationResult">
+                                            <p class="mb-2">Remplissez le formulaire pour voir l'estimation</p>
+                                            <div class="estimation-price" id="estimationPrice">-- TND à -- TND</div>
+                                            <small class="text-muted" id="estimationDuration">
+                                                Durée estimée: -- mois
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Submit -->
+                        <div class="form-section">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                <div class="text-muted">
+                                    <i class="bi bi-shield-check text-success"></i>
+                                    Vos données sont sécurisées et ne seront jamais vendues
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-lg px-5">
+                                    <i class="bi bi-send me-2"></i> Obtenir mon devis
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const surfaceInput = document.querySelector('[name="surface"]');
+    const typeProjetSelect = document.querySelector('[name="type_projet"]');
+    const gouvernoratSelect = document.querySelector('[name="gouvernorat"]');
+    const finitionRadios = document.querySelectorAll('[name="niveau_finition"]');
+    const serviceCheckboxes = document.querySelectorAll('.service-checkbox');
+    
+    const estimationPrice = document.getElementById('estimationPrice');
+    const estimationDuration = document.getElementById('estimationDuration');
+    
+    // Coefficients régionaux tunisiens
+    const coefRegional = {
+        'tunis': 1.35, 'ariana': 1.30, 'ben_arous': 1.25, 'manouba': 1.20,
+        'sousse': 1.20, 'monastir': 1.15, 'nabeul': 1.15, 'sfax': 1.15,
+        'mahdia': 1.10, 'bizerte': 1.10, 'gabes': 1.05,
+        'kairouan': 1.00, 'kasserine': 0.95, 'sidi_bouzid': 0.95,
+        'gafsa': 1.00, 'beja': 0.95, 'jendouba': 0.95, 'kef': 0.95,
+        'siliana': 0.95, 'zaghouan': 1.00,
+        'medenine': 1.00, 'tataouine': 0.95, 'tozeur': 1.00, 'kebili': 0.95
+    };
+    
+    function updateEstimation() {
+        const surface = parseInt(surfaceInput?.value) || 0;
+        const typeProjet = typeProjetSelect?.value || '';
+        const gouvernorat = gouvernoratSelect?.value || '';
+        const finition = document.querySelector('[name="niveau_finition"]:checked')?.value || 'standard';
+        
+        if (surface <= 0) {
+            estimationPrice.textContent = '-- TND à -- TND';
+            estimationDuration.textContent = 'Durée estimée: -- mois';
+            return;
+        }
+        
+        // Coefficients de finition
+        const coefFinition = {
+            'economique': 0.7,
+            'standard': 1.0,
+            'premium': 1.4,
+            'luxe': 2.0
+        };
+        
+        // Prix de base au m² en TND selon le type de projet
+        const prixBase = {
+            'construction_neuve': 1200,
+            'renovation': 800,
+            'extension': 1000,
+            'villa': 1500,
+            'appartement': 1100,
+            'commercial': 900,
+            'industriel': 600,
+            'gros_oeuvre': 500,
+            'second_oeuvre': 400
+        };
+        
+        let prix = prixBase[typeProjet] || 1000;
+        const coefFin = coefFinition[finition] || 1.0;
+        const coefReg = coefRegional[gouvernorat] || 1.0;
+        
+        const coutBase = prix * surface * coefFin * coefReg;
+        const coutMin = Math.round(coutBase * 0.85);
+        const coutMax = Math.round(coutBase * 1.15);
+        
+        // Durée en jours puis en mois
+        const dureeJours = Math.max(30, Math.round(surface / 8));
+        const dureeMois = Math.round(dureeJours / 30 * 10) / 10;
+        
+        // Formater les prix en TND
+        const formatter = new Intl.NumberFormat('fr-TN', { 
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0 
+        });
+        
+        estimationPrice.textContent = `${formatter.format(coutMin)} TND à ${formatter.format(coutMax)} TND`;
+        estimationDuration.innerHTML = `<i class="bi bi-clock"></i> Durée estimée: ${dureeMois} mois | <i class="bi bi-people"></i> ${Math.max(2, Math.ceil(surface / 50))} ouvriers`;
+    }
+    
+    // Event listeners
+    if (surfaceInput) surfaceInput.addEventListener('input', updateEstimation);
+    if (typeProjetSelect) typeProjetSelect.addEventListener('change', updateEstimation);
+    if (gouvernoratSelect) gouvernoratSelect.addEventListener('change', updateEstimation);
+    finitionRadios.forEach(radio => radio.addEventListener('change', updateEstimation));
+    serviceCheckboxes.forEach(cb => cb.addEventListener('change', updateEstimation));
+    
+    // Initial
+    updateEstimation();
+});
+</script>
+{% endblock %}

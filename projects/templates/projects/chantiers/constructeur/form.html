@@ -1,0 +1,281 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}{% if chantier %}Modifier{% else %}Créer{% endif %} un chantier — BuildSmart{% endblock %}
+
+{% block sidebar %}
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Principal</div>
+    <a href="{% url 'constructeur_dashboard' %}" class="btp-nav-link">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Gestion Chantiers</div>
+    <a href="{% url 'projects:chantier_list' %}" class="btp-nav-link">
+        <i class="bi bi-building"></i>
+        <span>Mes chantiers</span>
+    </a>
+    <a href="{% url 'projects:chantier_add' %}" class="btp-nav-link {% if not chantier %}active{% endif %}">
+        <i class="bi bi-plus-circle"></i>
+        <span>Nouveau chantier</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Équipes</div>
+    <a href="{% url 'workers:worker_list' %}" class="btp-nav-link">
+        <i class="bi bi-people"></i>
+        <span>Ouvriers</span>
+    </a>
+</div>
+{% endblock sidebar %}
+
+{% block breadcrumb %}
+<a href="{% url 'constructeur_dashboard' %}">Dashboard</a>
+<span class="btp-breadcrumb-separator">/</span>
+<a href="{% url 'projects:chantier_list' %}">Chantiers</a>
+<span class="btp-breadcrumb-separator">/</span>
+<span class="btp-breadcrumb-current">{% if chantier %}Modifier{% else %}Créer{% endif %}</span>
+{% endblock breadcrumb %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="btp-page-header">
+    <div>
+        <h1 class="btp-page-title">
+            {% if chantier %}
+                <i class="bi bi-pencil-square text-warning"></i> Modifier le chantier
+            {% else %}
+                <i class="bi bi-plus-circle text-success"></i> Nouveau chantier
+            {% endif %}
+        </h1>
+        <p class="btp-page-subtitle">
+            {% if chantier %}Mettez à jour les informations du chantier{% else %}Créez un nouveau projet de construction{% endif %}
+        </p>
+    </div>
+</div>
+
+<form method="post" novalidate>
+    {% csrf_token %}
+
+    <!-- Erreurs globales -->
+    {% if form.errors %}
+    <div class="btp-alert btp-alert-danger fade-in mb-4">
+        <i class="bi bi-exclamation-circle-fill"></i>
+        <div>
+            <strong>Des erreurs ont été détectées :</strong>
+            <ul class="mb-0 mt-2">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li>{{ field.label }} : {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- Colonne principale -->
+        <div class="col-lg-8">
+            <!-- Informations générales -->
+            <div class="btp-card mb-4">
+                <div class="btp-card-header">
+                    <h3 class="btp-card-title">
+                        <i class="bi bi-info-circle"></i>
+                        Informations générales
+                    </h3>
+                </div>
+                <div class="btp-card-body">
+                    <div class="btp-form-group">
+                        <label class="btp-form-label" for="{{ form.nom.id_for_label }}">
+                            Nom du chantier <span class="required">*</span>
+                        </label>
+                        {{ form.nom }}
+                        {% if form.nom.errors %}<div class="btp-form-error">{{ form.nom.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="btp-form-group">
+                        <label class="btp-form-label" for="{{ form.description.id_for_label }}">
+                            Description
+                        </label>
+                        {{ form.description }}
+                        <div class="btp-form-hint">Décrivez brièvement le projet de construction</div>
+                    </div>
+
+                    <div class="btp-form-group">
+                        <label class="btp-form-label" for="{{ form.client.id_for_label }}">
+                            Client <span class="required">*</span>
+                        </label>
+                        {{ form.client }}
+                        {% if form.client.errors %}<div class="btp-form-error">{{ form.client.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Localisation -->
+            <div class="btp-card mb-4">
+                <div class="btp-card-header">
+                    <h3 class="btp-card-title">
+                        <i class="bi bi-geo-alt"></i>
+                        Localisation
+                    </h3>
+                </div>
+                <div class="btp-card-body">
+                    <div class="btp-form-group">
+                        <label class="btp-form-label" for="{{ form.adresse.id_for_label }}">
+                            Adresse <span class="required">*</span>
+                        </label>
+                        {{ form.adresse }}
+                        {% if form.adresse.errors %}<div class="btp-form-error">{{ form.adresse.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="btp-form-group">
+                                <label class="btp-form-label" for="{{ form.ville.id_for_label }}">Ville</label>
+                                {{ form.ville }}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="btp-form-group">
+                                <label class="btp-form-label" for="{{ form.code_postal.id_for_label }}">Code postal</label>
+                                {{ form.code_postal }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Planification -->
+            <div class="btp-card mb-4">
+                <div class="btp-card-header">
+                    <h3 class="btp-card-title">
+                        <i class="bi bi-calendar3"></i>
+                        Planification
+                    </h3>
+                </div>
+                <div class="btp-card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="btp-form-group">
+                                <label class="btp-form-label" for="{{ form.date_debut.id_for_label }}">
+                                    Date de début <span class="required">*</span>
+                                </label>
+                                {{ form.date_debut }}
+                                {% if form.date_debut.errors %}<div class="btp-form-error">{{ form.date_debut.errors.0 }}</div>{% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="btp-form-group">
+                                <label class="btp-form-label" for="{{ form.date_fin_prevue.id_for_label }}">
+                                    Date de fin prévue
+                                </label>
+                                {{ form.date_fin_prevue }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Colonne latérale -->
+        <div class="col-lg-4">
+            <!-- Statut & Priorité -->
+            <div class="btp-card mb-4">
+                <div class="btp-card-header">
+                    <h3 class="btp-card-title">
+                        <i class="bi bi-flag"></i>
+                        Statut & Priorité
+                    </h3>
+                </div>
+                <div class="btp-card-body">
+                    <div class="btp-form-group">
+                        <label class="btp-form-label" for="{{ form.statut.id_for_label }}">Statut</label>
+                        {{ form.statut }}
+                    </div>
+
+                    <div class="btp-form-group">
+                        <label class="btp-form-label" for="{{ form.priorite.id_for_label }}">Priorité</label>
+                        {{ form.priorite }}
+                    </div>
+
+                    <div class="btp-form-group mb-0">
+                        <label class="btp-form-label" for="{{ form.progression.id_for_label }}">
+                            Progression (%)
+                        </label>
+                        {{ form.progression }}
+                        <div class="mt-2">
+                            <div class="btp-progress">
+                                <div class="btp-progress-bar" id="progressPreview" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Budget -->
+            <div class="btp-card mb-4">
+                <div class="btp-card-header">
+                    <h3 class="btp-card-title">
+                        <i class="bi bi-currency-euro"></i>
+                        Budget
+                    </h3>
+                </div>
+                <div class="btp-card-body">
+                    <div class="btp-form-group mb-0">
+                        <label class="btp-form-label" for="{{ form.budget_prevu.id_for_label }}">
+                            Budget prévu (€)
+                        </label>
+                        {{ form.budget_prevu }}
+                        <div class="btp-form-hint">Montant estimé du projet</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="btp-card">
+                <div class="btp-card-body">
+                    <button type="submit" class="btp-btn btp-btn-primary w-100 mb-2">
+                        <i class="bi bi-check-lg"></i>
+                        {% if chantier %}Enregistrer les modifications{% else %}Créer le chantier{% endif %}
+                    </button>
+                    <a href="{% url 'projects:chantier_list' %}" class="btp-btn btp-btn-outline w-100">
+                        <i class="bi bi-x-lg"></i>
+                        Annuler
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+    // Preview progression
+    document.addEventListener('DOMContentLoaded', function() {
+        const progressInput = document.getElementById('{{ form.progression.id_for_label }}') || document.querySelector('[name="progression"]');
+        const progressBar = document.getElementById('progressPreview');
+        
+        if (progressInput && progressBar) {
+            function updateProgress() {
+                const value = parseInt(progressInput.value) || 0;
+                progressBar.style.width = Math.min(100, Math.max(0, value)) + '%';
+                
+                progressBar.classList.remove('success', 'warning');
+                if (value >= 100) {
+                    progressBar.classList.add('success');
+                }
+            }
+            
+            progressInput.addEventListener('input', updateProgress);
+            updateProgress();
+        }
+    });
+</script>
+{% endblock %}

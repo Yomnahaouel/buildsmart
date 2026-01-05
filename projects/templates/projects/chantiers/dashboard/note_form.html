@@ -1,0 +1,109 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Ajouter une note - {{ chantier.nom }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- En-tête -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-2">
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'dashboard' %}" class="text-decoration-none" style="color: var(--btp-primary);">
+                            <i class="fas fa-home"></i> Accueil
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'projects:chantier_dashboard' chantier.pk %}" class="text-decoration-none" style="color: var(--btp-primary);">
+                            {{ chantier.nom }}
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active">Ajouter une note</li>
+                </ol>
+            </nav>
+            <h1 class="h2 mb-1" style="color: var(--btp-secondary);">
+                <i class="fas fa-sticky-note me-2" style="color: var(--btp-primary);"></i>
+                Ajouter une note
+            </h1>
+            <p class="text-muted mb-0">{{ chantier.nom }}</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0" style="color: var(--btp-secondary);">
+                        <i class="fas fa-edit me-2" style="color: var(--btp-primary);"></i>
+                        Nouvelle note
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_type_note" class="form-label">Type de note *</label>
+                                {{ form.type_note }}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="id_visible_client" class="form-label">Visibilité</label>
+                                <div class="form-check mt-2">
+                                    {{ form.visible_client }}
+                                    <label class="form-check-label" for="id_visible_client">
+                                        Visible par le client
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="id_titre" class="form-label">Titre *</label>
+                            {{ form.titre }}
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="id_contenu" class="form-label">Contenu *</label>
+                            {{ form.contenu }}
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'projects:chantier_dashboard' chantier.pk %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i> Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i> Enregistrer la note
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Aide -->
+            <div class="card border-0 shadow-sm mt-4" style="background: linear-gradient(135deg, var(--btp-primary), #f59e0b);">
+                <div class="card-body text-white">
+                    <h6><i class="fas fa-info-circle me-2"></i> Types de notes</h6>
+                    <ul class="small mb-0">
+                        <li><strong>Information:</strong> Note générale sur le chantier</li>
+                        <li><strong>Alerte:</strong> Point d'attention important</li>
+                        <li><strong>Problème:</strong> Difficulté rencontrée</li>
+                        <li><strong>Succès:</strong> Étape accomplie, bonne nouvelle</li>
+                        <li><strong>Compte-rendu réunion:</strong> Résumé d'une réunion</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --btp-primary: #D97706;
+        --btp-secondary: #1E3A5F;
+    }
+</style>
+{% endblock %}

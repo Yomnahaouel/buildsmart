@@ -1,0 +1,295 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}{{ chantier.nom }} — BuildSmart{% endblock %}
+
+{% block sidebar %}
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Principal</div>
+    <a href="{% url 'constructeur_dashboard' %}" class="btp-nav-link">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+    </a>
+</div>
+
+<div class="btp-nav-section">
+    <div class="btp-nav-title">Gestion Chantiers</div>
+    <a href="{% url 'projects:chantier_list' %}" class="btp-nav-link">
+        <i class="bi bi-building"></i>
+        <span>Mes chantiers</span>
+    </a>
+    <a href="{% url 'projects:chantier_add' %}" class="btp-nav-link">
+        <i class="bi bi-plus-circle"></i>
+        <span>Nouveau chantier</span>
+    </a>
+</div>
+{% endblock sidebar %}
+
+{% block breadcrumb %}
+<a href="{% url 'constructeur_dashboard' %}">Dashboard</a>
+<span class="btp-breadcrumb-separator">/</span>
+<a href="{% url 'projects:chantier_list' %}">Chantiers</a>
+<span class="btp-breadcrumb-separator">/</span>
+<span class="btp-breadcrumb-current">{{ chantier.nom }}</span>
+{% endblock breadcrumb %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="btp-page-header">
+    <div>
+        <h1 class="btp-page-title">{{ chantier.nom }}</h1>
+        <p class="btp-page-subtitle">{{ chantier.adresse }}{% if chantier.ville %}, {{ chantier.ville }}{% endif %}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'projects:chantier_update' chantier.pk %}" class="btp-btn btp-btn-primary">
+            <i class="bi bi-pencil"></i>
+            Modifier
+        </a>
+        <a href="{% url 'projects:chantier_delete' chantier.pk %}" class="btp-btn btp-btn-danger">
+            <i class="bi bi-trash"></i>
+            Supprimer
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Colonne principale -->
+    <div class="col-lg-8">
+        <!-- Progression -->
+        <div class="btp-card mb-4">
+            <div class="btp-card-header">
+                <h3 class="btp-card-title">
+                    <i class="bi bi-bar-chart-fill"></i>
+                    Progression du projet
+                </h3>
+                <span class="btp-badge {{ chantier.statut }}">{{ chantier.get_statut_display }}</span>
+            </div>
+            <div class="btp-card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>Avancement global</span>
+                    <span class="fw-bold fs-4">{{ chantier.progression }}%</span>
+                </div>
+                <div class="btp-progress" style="height: 16px;">
+                    <div class="btp-progress-bar {% if chantier.progression == 100 %}success{% elif chantier.progression >= 50 %}{% else %}{% endif %}" 
+                         style="width: {{ chantier.progression }}%"></div>
+                </div>
+                
+                {% if chantier.est_en_retard %}
+                <div class="btp-alert btp-alert-warning mt-3 mb-0">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <div>Ce chantier est en retard par rapport à la date de fin prévue.</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Description -->
+        {% if chantier.description %}
+        <div class="btp-card mb-4">
+            <div class="btp-card-header">
+                <h3 class="btp-card-title">
+                    <i class="bi bi-file-text"></i>
+                    Description
+                </h3>
+            </div>
+            <div class="btp-card-body">
+                <p class="mb-0">{{ chantier.description }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Informations -->
+        <div class="btp-card mb-4">
+            <div class="btp-card-header">
+                <h3 class="btp-card-title">
+                    <i class="bi bi-info-circle"></i>
+                    Informations du chantier
+                </h3>
+            </div>
+            <div class="btp-card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless mb-0">
+                            <tr>
+                                <td class="text-muted" style="width: 140px;">Adresse</td>
+                                <td><strong>{{ chantier.adresse }}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Ville</td>
+                                <td><strong>{{ chantier.ville|default:"-" }} {{ chantier.code_postal }}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Priorité</td>
+                                <td><span class="btp-badge {{ chantier.priorite }}">{{ chantier.get_priorite_display }}</span></td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless mb-0">
+                            <tr>
+                                <td class="text-muted" style="width: 140px;">Date de début</td>
+                                <td><strong>{{ chantier.date_debut|date:"d/m/Y" }}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Fin prévue</td>
+                                <td><strong>{{ chantier.date_fin_prevue|date:"d/m/Y"|default:"-" }}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Fin réelle</td>
+                                <td><strong>{{ chantier.date_fin_reelle|date:"d/m/Y"|default:"-" }}</strong></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ouvriers affectés -->
+        <div class="btp-card">
+            <div class="btp-card-header">
+                <h3 class="btp-card-title">
+                    <i class="bi bi-people"></i>
+                    Ouvriers affectés ({{ chantier.workers.count }})
+                </h3>
+            </div>
+            <div class="btp-card-body p-0">
+                {% if chantier.workers.exists %}
+                <div class="btp-table-wrapper">
+                    <table class="btp-table">
+                        <thead>
+                            <tr>
+                                <th>Nom</th>
+                                <th>Poste</th>
+                                <th>Téléphone</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for worker in chantier.workers.all %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="btp-user-avatar" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                            {{ worker.nom|slice:":1"|upper }}
+                                        </div>
+                                        <strong>{{ worker.nom_complet }}</strong>
+                                    </div>
+                                </td>
+                                <td>{{ worker.poste }}</td>
+                                <td>{{ worker.telephone|default:"-" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="btp-empty-state" style="padding: 2rem;">
+                    <div class="btp-empty-icon" style="width: 50px; height: 50px; font-size: 1.25rem;">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <p class="text-muted mb-0">Aucun ouvrier affecté à ce chantier</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Colonne latérale -->
+    <div class="col-lg-4">
+        <!-- Client -->
+        <div class="btp-card mb-4">
+            <div class="btp-card-header">
+                <h3 class="btp-card-title">
+                    <i class="bi bi-person"></i>
+                    Client
+                </h3>
+            </div>
+            <div class="btp-card-body">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="btp-user-avatar" style="width: 50px; height: 50px; font-size: 1.25rem;">
+                        {{ chantier.client.username|slice:":1"|upper }}
+                    </div>
+                    <div>
+                        <strong class="d-block">{{ chantier.client.username }}</strong>
+                        <span class="btp-badge client">Client</span>
+                    </div>
+                </div>
+                {% if chantier.client.email %}
+                <div class="mb-2">
+                    <i class="bi bi-envelope text-muted me-2"></i>
+                    {{ chantier.client.email }}
+                </div>
+                {% endif %}
+                {% if chantier.client.phone %}
+                <div>
+                    <i class="bi bi-telephone text-muted me-2"></i>
+                    {{ chantier.client.phone }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Budget -->
+        <div class="btp-card mb-4">
+            <div class="btp-card-header">
+                <h3 class="btp-card-title">
+                    <i class="bi bi-currency-euro"></i>
+                    Budget
+                </h3>
+            </div>
+            <div class="btp-card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Budget prévu</span>
+                    <strong class="text-primary fs-5">{{ chantier.budget_prevu|floatformat:0 }} €</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Coût actuel</span>
+                    <strong class="{% if chantier.est_depasse_budget %}text-danger{% else %}text-success{% endif %}">
+                        {{ chantier.cout_actuel|floatformat:0 }} €
+                    </strong>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Écart</span>
+                    <strong class="{% if chantier.ecart_budget < 0 %}text-danger{% else %}text-success{% endif %}">
+                        {% if chantier.ecart_budget >= 0 %}+{% endif %}{{ chantier.ecart_budget|floatformat:0 }} €
+                    </strong>
+                </div>
+                {% if chantier.est_depasse_budget %}
+                <div class="btp-alert btp-alert-danger mt-3 mb-0" style="padding: 0.75rem;">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <small>Budget dépassé !</small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Métadonnées -->
+        <div class="btp-card">
+            <div class="btp-card-header">
+                <h3 class="btp-card-title">
+                    <i class="bi bi-clock-history"></i>
+                    Historique
+                </h3>
+            </div>
+            <div class="btp-card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Créé le</span>
+                    <span>{{ chantier.date_creation|date:"d/m/Y H:i" }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Modifié le</span>
+                    <span>{{ chantier.date_modification|date:"d/m/Y H:i" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bouton retour -->
+<div class="mt-4">
+    <a href="{% url 'projects:chantier_list' %}" class="btp-btn btp-btn-outline">
+        <i class="bi bi-arrow-left"></i>
+        Retour à la liste
+    </a>
+</div>
+{% endblock %}
